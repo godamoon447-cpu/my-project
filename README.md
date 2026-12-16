@@ -1,3 +1,3 @@
 # my-project
 
-Gemini + Antigravity shared workspace.
+Gemini + Antigravity 共享工作区。
