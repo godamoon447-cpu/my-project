@@ -3,10 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>FRAME/04 · 街角自助拍照亭（街景机台 / 冬日小程序）</title>
-  <script src="./demo/winter-assets.js"></script>
-  <script src="./demo/booth-scenes.js"></script>
-  <script src="./demo/repo-frames.js"></script>
+  <script>// 可选的 AI 实景图覆盖层（留空时自动渲染内置多层 3D 视差冬日街景与拍照亭内部）
+// 将 streetBg / interiorBg 替换为 data:image/jpeg;base64,... 即可无缝升级为实拍/AI 摄影底图
+window.BOOTH_SCENES = {
+  streetBg: "",
+  interiorBg: ""
+};
+</script>
   <style>
     :root {
       --bg: #0c101a;
@@ -2678,8 +2685,16 @@
       { id:'paper',    name:'PAPER',    swatch:'#E5E2DC', dark:false, fid:'thermal',       exp:8,  con:36,  sat:-100,bloom:0,  grain:0,  vig:0,   bypass:0,  sm:0,  wh:0,  rosy:0,  dy:0  },
     ];
 
-    // 23 款内置原创单字英文代号相框（启动时自动前置合并 window.REPO_FRAMES 31 款实图相框 + 支持本地导入 JPG）
-    const FRAMES = [
+    // 31 款实图相框轻量元数据索引（6.9KB 直接内联，零等待同步注册；本地 file:// 自动读取 Base64，线上按需懒加载 ~54KB 独立 JPG，彻底解决手机端大图包超时/抢跑只显示 20 余款问题）
+    const REPO_FRAMES_META = [{"id":"repo_frame_01","code":"TARTAN","series":"复古经典","desc":"红黑格纹人生四格","count":4,"anim":"snow","filter":"ash","w":240,"h":960,"isImageFrame":true,"slots":[[20,28,205,197],[20,240,205,197],[20,452,205,197],[20,667,205,197]]},{"id":"repo_frame_02","code":"GRUNGE","series":"复古经典","desc":"复古做旧拍立得双格","count":2,"anim":"snow","filter":"ash","w":540,"h":960,"isImageFrame":true,"slots":[[43,129,457,306],[43,442,457,306]]},{"id":"repo_frame_04","code":"ONYX","series":"复古经典","desc":"极简黑底菲林四格","count":4,"anim":"snow","filter":"ash","w":720,"h":960,"isImageFrame":true,"slots":[[73,73,280,341],[366,73,280,341],[73,430,280,341],[366,430,280,341]]},{"id":"repo_frame_05","code":"CHROME","series":"复古经典","desc":"复古金属出片机四格","count":4,"anim":"snow","filter":"ash","w":768,"h":960,"isImageFrame":true,"slots":[[215,402,162,230],[392,399,164,232],[215,649,162,245],[394,649,162,245]]},{"id":"repo_frame_06","code":"STRIPE","series":"复古经典","desc":"斑马纹五格拼贴","count":5,"anim":"snow","filter":"ash","w":960,"h":960,"isImageFrame":true,"slots":[[485,5,232,472],[722,5,232,472],[157,321,172,316],[485,482,232,472],[722,482,232,472]]},{"id":"repo_frame_07","code":"CLOVER","series":"复古经典","desc":"酒红波点星芒明信片五格","count":5,"anim":"snow","filter":"ash","w":960,"h":640,"isImageFrame":true,"slots":[[490,10,225,306],[725,10,225,306],[121,190,215,261],[490,324,225,306],[725,324,225,306]]},{"id":"repo_frame_09","code":"COCOA","series":"复古经典","desc":"暖棕噪点复古胶片双格","count":2,"anim":"snow","filter":"ash","w":960,"h":540,"isImageFrame":true,"slots":[[61,68,260,404],[356,68,265,404]]},{"id":"repo_frame_10","code":"MIDNIGHT","series":"丝绒质感","desc":"极简黑丝绒四格","count":4,"anim":"snow","filter":"velvet","w":720,"h":960,"isImageFrame":true,"slots":[[73,73,280,341],[366,73,280,341],[73,430,280,338],[366,430,280,338]]},{"id":"repo_frame_11","code":"ROAST","series":"丝绒质感","desc":"深棕丝绒双格","count":2,"anim":"snow","filter":"velvet","w":960,"h":540,"isImageFrame":true,"slots":[[61,68,260,404],[356,68,265,404]]},{"id":"repo_frame_12","code":"MERLOT","series":"丝绒质感","desc":"酒红丝绒人生四格","count":4,"anim":"snow","filter":"velvet","w":240,"h":960,"isImageFrame":true,"slots":[[33,48,174,182],[33,268,177,174],[33,482,177,172],[33,695,177,174]]},{"id":"repo_frame_13","code":"EMERALD","series":"丝绒质感","desc":"墨绿丝绒双格","count":2,"anim":"snow","filter":"velvet","w":540,"h":960,"isImageFrame":true,"slots":[[93,96,356,308],[93,485,356,311]]},{"id":"repo_frame_14","code":"PLUM","series":"丝绒质感","desc":"复古梅子红丝绒单格","count":1,"anim":"snow","filter":"velvet","w":960,"h":960,"isImageFrame":true,"slots":[[114,124,745,599]]},{"id":"repo_frame_15","code":"NAVY","series":"丝绒质感","desc":"午夜蓝丝绒三格","count":3,"anim":"snow","filter":"velvet","w":960,"h":640,"isImageFrame":true,"slots":[[101,152,215,347],[374,152,217,347],[647,152,217,344]]},{"id":"repo_frame_16","code":"STAGGER","series":"错位胶片","desc":"复古胶片错位六格","count":6,"anim":"snow","filter":"ice","w":720,"h":960,"isImageFrame":true,"slots":[[104,30,212,270],[389,43,215,273],[121,344,217,273],[409,349,212,273],[101,659,212,270],[376,644,215,273]]},{"id":"repo_frame_17","code":"DRIFT","series":"错位胶片","desc":"复古做旧胶片错落三格","count":3,"anim":"snow","filter":"ice","w":540,"h":960,"isImageFrame":true,"slots":[[61,104,298,212],[182,374,298,212],[61,644,298,212]]},{"id":"repo_frame_18","code":"DIAGONAL","series":"错位胶片","desc":"复古胶片对角交错双格","count":2,"anim":"snow","filter":"ice","w":768,"h":960,"isImageFrame":true,"slots":[[53,63,513,394],[202,505,513,394]]},{"id":"repo_frame_19","code":"MOSAIC","series":"错位胶片","desc":"复古胶片左右1+4不对称拼贴","count":5,"anim":"snow","filter":"ice","w":960,"h":960,"isImageFrame":true,"slots":[[475,179,187,270],[710,207,187,270],[76,253,328,475],[475,503,187,270],[710,530,187,270]]},{"id":"repo_frame_20","code":"FOLIO","series":"错位胶片","desc":"复古做旧胶片横版1+4","count":5,"anim":"snow","filter":"ice","w":960,"h":640,"isImageFrame":true,"slots":[[460,56,190,248],[702,63,187,248],[83,137,280,369],[455,344,187,245],[690,331,190,248]]},{"id":"repo_frame_21","code":"WAVE","series":"错位胶片","desc":"复古做旧胶片上下错位四格","count":4,"anim":"snow","filter":"ice","w":960,"h":540,"isImageFrame":true,"slots":[[43,108,187,262],[500,108,187,262],[273,174,187,262],[728,174,187,262]]},{"id":"repo_frame_23","code":"PISTACHIO","series":"撞色拼贴","desc":"可可棕底×薄荷绿波点错位六格","count":6,"anim":"snow","filter":"candy","w":720,"h":960,"isImageFrame":true,"slots":[[106,71,240,265],[374,48,230,265],[389,341,227,260],[126,364,220,248],[106,652,240,265],[374,629,227,268]]},{"id":"repo_frame_24","code":"BUTTER","series":"撞色拼贴","desc":"奶油黄×复古酒红错落三格","count":3,"anim":"snow","filter":"candy","w":540,"h":960,"isImageFrame":true,"slots":[[63,101,187,238],[187,384,290,197],[63,629,187,232]]},{"id":"repo_frame_25","code":"SAKURA","series":"撞色拼贴","desc":"樱花粉×巧克力棕双色拼接交错双格","count":2,"anim":"snow","filter":"candy","w":768,"h":960,"isImageFrame":true,"slots":[[78,83,432,328],[260,551,429,328]]},{"id":"repo_frame_26","code":"CHERRY","series":"撞色拼贴","desc":"炭黑底×樱桃红1+4拼贴","count":5,"anim":"snow","filter":"candy","w":960,"h":960,"isImageFrame":true,"slots":[[457,131,202,316],[690,174,200,313],[71,258,334,495],[457,488,202,316],[690,528,200,316]]},{"id":"repo_frame_27","code":"FROST","series":"撞色拼贴","desc":"复古红×浅冰蓝双色拼接1+4","count":5,"anim":"snow","filter":"candy","w":960,"h":640,"isImageFrame":true,"slots":[[488,58,177,230],[702,83,172,230],[94,164,230,311],[500,326,174,230],[712,352,177,230]]},{"id":"repo_frame_28","code":"LIME","series":"撞色拼贴","desc":"深棕炭底×荧光绿胶片齿孔错位四格","count":4,"anim":"snow","filter":"candy","w":960,"h":540,"isImageFrame":true,"slots":[[38,93,200,308],[495,93,200,308],[265,139,200,308],[722,139,200,308]]},{"id":"repo_frame_29","code":"LOTUS","series":"清透美甲","desc":"纯色·透粉渐变鸡蛋花珍珠错位六格","count":6,"anim":"snow","filter":"candy","w":720,"h":960,"isImageFrame":true,"slots":[[106,71,240,265],[374,48,230,265],[389,341,227,260],[126,364,220,250],[106,652,240,265],[374,629,227,268]]},{"id":"repo_frame_30","code":"LAGOON","series":"清透美甲","desc":"纯色·松石湖水蓝猫眼微闪错落三格","count":3,"anim":"snow","filter":"candy","w":540,"h":960,"isImageFrame":true,"slots":[[50,106,310,210],[179,376,310,212],[50,649,310,210]]},{"id":"repo_frame_31","code":"IVORY","series":"清透美甲","desc":"纯色·奶油白柔粉光晕珍珠交错双格","count":2,"anim":"snow","filter":"candy","w":768,"h":960,"isImageFrame":true,"slots":[[66,86,296,442],[407,432,296,442]]},{"id":"repo_frame_33","code":"PEACOCK","series":"清透美甲","desc":"撞色·深孔雀蓝×莲花粉波点1+4","count":5,"anim":"snow","filter":"candy","w":960,"h":960,"isImageFrame":true,"slots":[[432,164,217,278],[680,197,215,275],[63,235,323,493],[434,495,215,278],[680,523,217,278]]},{"id":"repo_frame_35","code":"CORAL","series":"清透美甲","desc":"撞色·莲花粉×湖水蓝双色拼接1+4","count":5,"anim":"snow","filter":"candy","w":960,"h":640,"isImageFrame":true,"slots":[[500,53,179,240],[88,149,253,342],[707,78,179,240],[500,321,179,240],[707,349,179,238]]},{"id":"repo_frame_36","code":"AQUA","series":"清透美甲","desc":"撞色·莲花粉底×松石蓝细框错位四格","count":4,"anim":"snow","filter":"candy","w":960,"h":540,"isImageFrame":true,"slots":[[43,83,197,323],[495,83,194,323],[270,134,194,323],[720,134,197,323]]}];
+    const _inlineRepoSrc = new Map((Array.isArray(window.REPO_FRAMES) ? window.REPO_FRAMES : []).map(x => [x.id, x.src]));
+    REPO_FRAMES_META.forEach(rf => {
+      rf._isRepo = true;
+      rf.src = _inlineRepoSrc.get(rf.id) || `./demo/frames/${rf.id}.jpg?v=54`;
+    });
+
+    // 23 款内置原创单字英文代号相框（与 31 款实图同步合并，首帧即满 54 款 + 支持本地导入 JPG）
+    const BUILTIN_FRAMES = [
       { id:'velvet',  code:'VELVET',  desc:'极简炭黑衬线 · 2×2',      count:4, anim:'none',   filter:'velvet',   w:1000, h:1320, bg:'solid',       base:'#0D0D0D', acc:'#F6F5F2', title:'VELVET',      slots:[[80,176,408,522],[512,176,408,522],[80,722,408,522],[512,722,408,522]] },
       { id:'silk',    code:'SILK',    desc:'极简象牙白衬线 · 2×2',    count:4, anim:'none',   filter:'silk',     w:1000, h:1320, bg:'solid',       base:'#F1F2ED', acc:'#141414', title:'SILK',        slots:[[80,176,408,522],[512,176,408,522],[80,722,408,522],[512,722,408,522]] },
       { id:'analog',  code:'ANALOG',  desc:'1960s 复古细边银盐 · 1×4',count:4, anim:'none',   filter:'analog',   w:600,  h:1800, bg:'cream',       base:'#EFECE2', acc:'#1E1C18', title:'04',          slots:[[28,28,544,414,'#1E1C18',4],[28,462,544,414,'#1E1C18',4],[28,896,544,414,'#1E1C18',4],[28,1330,544,414,'#1E1C18',4]] },
@@ -2704,6 +2719,7 @@
       { id:'amber',   code:'AMBER',   desc:'35mm 齿孔胶卷 · 1×4',     count:4, anim:'flow',   filter:'amber',    w:600,  h:1800, bg:'filmroll',    base:'#111110', acc:'#FF9829', title:'AMBER 400',   slots:[[76,80,448,376],[76,484,448,376],[76,888,448,376],[76,1292,448,376]] },
       { id:'halo',    code:'HALO',    desc:'圣光无界白雾 · 1+4',      count:5, anim:'snow',   filter:'halo',     w:1200, h:800,  bg:'stars',       base:'#F9FAFC', acc:'#BFC8D6', title:'† HALO †',    slots:[[165,185,270,360,'#D6DEE8',2],[612,12,282,382,'#D6DEE8',1],[906,12,282,382,'#D6DEE8',1],[612,406,282,382,'#D6DEE8',1],[906,406,282,382,'#D6DEE8',1]] },
     ];
+    const FRAMES = [...REPO_FRAMES_META, ...BUILTIN_FRAMES];
 
     const MOTIONS = [
       { id:'snow',    label:'❄ 下雪' },
@@ -2979,14 +2995,48 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function loadImg(src) {
+    function loadImg(src, retries = 2) {
       return new Promise((res) => {
-        const im = new Image();
-        im._uid = nextImgUid++;
-        im.onload = () => res(im);
-        im.onerror = () => res(null);
-        im.src = src;
+        if (!src) { res(null); return; }
+        const attempt = (left, bust) => {
+          const im = new Image();
+          im._uid = nextImgUid++;
+          const isInline = src.startsWith('data:') || src.startsWith('blob:');
+          if (!isInline && location.protocol !== 'file:') {
+            im.crossOrigin = 'anonymous';
+          }
+          im.onload = () => res(im);
+          im.onerror = () => {
+            if (left > 0 && !isInline) {
+              setTimeout(() => attempt(left - 1, true), 350);
+            } else {
+              res(null);
+            }
+          };
+          im.src = bust ? (src + (src.includes('?') ? '&' : '?') + 'r=' + Date.now()) : src;
+        };
+        attempt(retries, false);
       });
+    }
+
+    const frameImgJobs = new Map();
+    function ensureFrameImg(F) {
+      if (!F || !F.isImageFrame) return Promise.resolve(null);
+      if (F._img) return Promise.resolve(F._img);
+      if (frameImgJobs.has(F.id)) return frameImgJobs.get(F.id);
+      const p = loadImg(F.src, 2).then((im) => {
+        frameImgJobs.delete(F.id);
+        if (im) {
+          F._img = im;
+          if (!F.slots || !F.slots.length) {
+            F.slots = detectWhiteCutouts(im, F.w, F.h, F.count || 0);
+            F.count = Math.max(1, F.slots.length || F.count || 1);
+          }
+        }
+        return im;
+      });
+      frameImgJobs.set(F.id, p);
+      return p;
     }
 
     function clearUrlHash() {
@@ -2994,17 +3044,13 @@
       catch (_e) { location.hash = ''; }
     }
 
-    // 加载背景、可选 AI 街景图、胡桃木咖啡桌与已打包 31 款仓库相框（绝不加载任何示范人像！）
+    // 非阻塞加载背景、胡桃木咖啡桌与当前选中相框底图（54 款相框列表已在启动时同步就绪，无需排队解码 31 张大图！）
     async function loadBackgroundAssets() {
-      if (ASSETS.welcomeBg) {
-        document.getElementById('bgWelcome').style.backgroundImage = `url("${ASSETS.welcomeBg}")`;
-      }
-      if (ASSETS.studioBg) {
-        document.getElementById('bgStudio').style.backgroundImage = `url("${ASSETS.studioBg}")`;
-      }
-      if (ASSETS.tableBg) {
-        tableImg = await loadImg(ASSETS.tableBg);
-      }
+      const wBg = ASSETS.welcomeBg || (location.protocol !== 'file:' ? './demo/frames/welcome_bg.jpg?v=54' : '');
+      const sBg = ASSETS.studioBg || (location.protocol !== 'file:' ? './demo/frames/studio_bg.jpg?v=54' : '');
+      const tBg = ASSETS.tableBg || (location.protocol !== 'file:' ? './demo/frames/table_bg.jpg?v=54' : '');
+      if (wBg) document.getElementById('bgWelcome').style.backgroundImage = `url("${wBg}")`;
+      if (sBg) document.getElementById('bgStudio').style.backgroundImage = `url("${sBg}")`;
       const scenes = window.BOOTH_SCENES || {};
       if (scenes.streetBg) {
         const el = document.getElementById('streetPhotoOverride');
@@ -3014,22 +3060,9 @@
         const el = document.getElementById('boothInteriorPhoto');
         if (el) { el.style.backgroundImage = `url("${scenes.interiorBg}")`; el.classList.add('has-img'); }
       }
-      const repoList = Array.isArray(window.REPO_FRAMES) ? window.REPO_FRAMES : [];
-      const loadedRepo = [];
-      for (const rf of repoList) {
-        const im = await loadImg(rf.src);
-        if (!im) continue;
-        rf._img = im;
-        rf._isRepo = true;
-        if (!rf.slots || !rf.slots.length) {
-          rf.slots = detectWhiteCutouts(im, rf.w, rf.h, rf.count || 0);
-        }
-        rf.count = Math.max(1, rf.slots.length || rf.count || 1);
-        loadedRepo.push(rf);
-      }
-      if (loadedRepo.length) {
-        FRAMES.unshift(...loadedRepo);
-        curFrame = loadedRepo[0];
+      ensureFrameImg(curFrame);
+      if (tBg) {
+        tableImg = await loadImg(tBg, 2);
       }
     }
 
@@ -3240,9 +3273,11 @@
         buildSeriesFilters();
         buildFrameGrid(withCascade);
       } else if (step === 2) {
+        ensureFrameImg(curFrame);
         configureStep2Chrome();
         renderSlotsGrid();
       } else if (step === 3) {
+        ensureFrameImg(curFrame);
         slotCache.clear();
         syncStudioControls();
       } else if (step === 4) {
@@ -3520,7 +3555,7 @@
 
         let diagramInner = '';
         if (f.isImageFrame && f.src) {
-          diagramInner = `<img src="${f.src}" alt="" />`;
+          diagramInner = `<img src="${f.src}" loading="lazy" decoding="async" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src+(this.src.includes('?')?'&':'?')+'r=1';}" />`;
         } else {
           const ratio = f.w / f.h;
           const mh = ratio > 1.1 ? 62 : (ratio < 0.45 ? 86 : 80);
@@ -3553,6 +3588,7 @@
         card.onclick = () => {
           playTap();
           curFrame = f;
+          ensureFrameImg(f);
           document.querySelectorAll('.frame-card').forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
         };
@@ -4005,6 +4041,7 @@
       try {
         const data = JSON.parse(raw);
         curFrame = FRAMES.find(f => f.id === data.frameId) || FRAMES[0];
+        ensureFrameImg(curFrame);
         curFilter = FILTERS.find(f => f.id === data.filterId) || FILTERS[0];
         beauty = { ...curFilter };
         curMotion = data.motion || curFrame.anim;
@@ -4385,8 +4422,12 @@
       targetCtx.fillStyle = F.base || '#FFFFFF';
       targetCtx.fillRect(0, 0, F.w, F.h);
 
-      if (F.isImageFrame && F._img) {
-        targetCtx.drawImage(F._img, 0, 0, F.w, F.h);
+      if (F.isImageFrame) {
+        if (F._img) {
+          targetCtx.drawImage(F._img, 0, 0, F.w, F.h);
+        } else {
+          ensureFrameImg(F);
+        }
       } else if (F.bg === 'starry-twin') {
         const half = F.w / 2;
         targetCtx.fillStyle = '#FAF9F7'; targetCtx.fillRect(0, 0, half, F.h);
@@ -4664,9 +4705,10 @@
       playTap();
     }
 
-    function triggerPrintEject() {
+    async function triggerPrintEject() {
       clearPrintTimers();
       printPicked = false;
+      await ensureFrameImg(curFrame);
       const bay = document.getElementById('pickupBay');
       const wrap = document.getElementById('ejectWrap');
       const card = document.getElementById('printDropCard');
@@ -4943,8 +4985,9 @@
       showToast('点下方「自己拍」或「邀好友一起拍」推帘进入 ✦');
     });
 
-    document.getElementById('btnSavePng').onclick = () => {
+    document.getElementById('btnSavePng').onclick = async () => {
       playTap();
+      await ensureFrameImg(curFrame);
       renderExportSurface(0.4);
       const a = document.createElement('a');
       a.download = `FRAME04_${curFrame.code}_${curFilter.name}_${exportMode}.png`;
@@ -4953,8 +4996,9 @@
       showToast('高清成片已开始下载');
     };
 
-    document.getElementById('btnRecordMotion').onclick = () => {
+    document.getElementById('btnRecordMotion').onclick = async () => {
       playTap();
+      await ensureFrameImg(curFrame);
       if (!exportCanvas.captureStream || typeof MediaRecorder === 'undefined') {
         showToast('当前浏览器不支持视频录制，请使用新版 Edge/Chrome');
         return;
@@ -4981,22 +5025,21 @@
       setTimeout(() => rec.stop(), 3200);
     };
 
-    // 启动
-    loadBackgroundAssets().then(async () => {
-      buildSeriesFilters();
-      buildCountFilters();
-      buildFrameGrid(false);
-      buildStudioDock();
-      const enteredGuest = await checkIncomingRelayHash();
-      if (!enteredGuest) {
-        initSlotsForCurrentMode();
-      } else {
+    // 启动（0ms 同步挂载全部 54 款相框与交互，背景资源异步加载不阻塞手机端）
+    buildSeriesFilters();
+    buildCountFilters();
+    buildFrameGrid(false);
+    buildStudioDock();
+    initSlotsForCurrentMode();
+    renderBoothTimer();
+    requestAnimationFrame(tick);
+    loadBackgroundAssets();
+    checkIncomingRelayHash().then((enteredGuest) => {
+      if (enteredGuest) {
         shellEl.classList.remove('is-street');
         shellEl.classList.add('is-inner', 'is-monitor');
         document.body.classList.add('in-room');
       }
-      renderBoothTimer();
-      requestAnimationFrame(tick);
     });
   </script>
 </body>
