@@ -2204,12 +2204,17 @@ window.BOOTH_SCENES = {
     /* 移动端满屏适配 */
     @media (max-width: 500px) {
       .stage-root { padding: 6px; gap: 6px; }
-      .device-shell, body[data-ui="booth"] .device-shell {
-        width: 100%; max-height: none; border-radius: 24px;
+      .device-shell,
+      body[data-ui="booth"] .device-shell,
+      body[data-ui="booth"] .device-shell.is-street {
+        width: 100%; max-height: none; border-radius: 20px;
       }
-      body[data-ui="booth"] .device-shell { padding: 8px; }
+      body[data-ui="booth"] .device-shell { padding: 8px 9px; }
       body[data-ui="booth"] .device-shell.is-street { padding: 0; }
-      .street-layer-booth { transform-origin: 38.5% 56%; }
+      .hw-meta { min-width: 0; }
+      .hw-cam-bay { padding: 4px 10px; gap: 7px; }
+      .hw-ring-light { width: 42px; height: 42px; }
+      .street-layer-booth { transform-origin: 41% 56%; }
     }
 
     /* 尊重系统减弱动态效果偏好 */
@@ -3555,7 +3560,7 @@ window.BOOTH_SCENES = {
 
         let diagramInner = '';
         if (f.isImageFrame && f.src) {
-          diagramInner = `<img src="${f.src}" loading="lazy" decoding="async" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src+(this.src.includes('?')?'&':'?')+'r=1';}" />`;
+          diagramInner = `<img src="${f.src}" loading="lazy" decoding="async" alt="" onerror="const n=(+this.dataset.r||0)+1;if(n<=3){this.dataset.r=n;const u='${f.src}';setTimeout(()=>{this.src=u+(u.includes('?')?'&':'?')+'r='+n+'_'+Date.now();},n*650);}" />`;
         } else {
           const ratio = f.w / f.h;
           const mh = ratio > 1.1 ? 62 : (ratio < 0.45 ? 86 : 80);
