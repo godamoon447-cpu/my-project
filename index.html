@@ -41,13 +41,16 @@
       transition: background 0.55s ease;
     }
 
-    /* 街角拍照亭模式：冬日暮蓝街景微光氛围背景（非暗房） */
+    /* 街角拍照亭模式：极简建筑暮灰背景；入亭后变为素灰帘幕迷你房间包裹不锈钢机台 */
     body[data-ui="booth"] {
       background:
-        radial-gradient(circle at 18% 20%, rgba(255, 210, 158, 0.22) 0%, transparent 32%),
-        radial-gradient(circle at 82% 28%, rgba(227, 178, 198, 0.20) 0%, transparent 36%),
-        radial-gradient(circle at 50% 88%, rgba(255, 226, 188, 0.16) 0%, transparent 46%),
-        linear-gradient(165deg, #0b1122 0%, #1a223b 48%, #2a2438 100%);
+        radial-gradient(circle at 50% 24%, rgba(235, 228, 218, 0.08) 0%, transparent 48%),
+        linear-gradient(180deg, #0d0e12 0%, #15171d 52%, #0e1015 100%);
+    }
+    body[data-ui="booth"].in-room {
+      background:
+        radial-gradient(ellipse 68% 72% at 50% 42%, rgba(232, 232, 235, 0.22) 0%, rgba(120, 122, 128, 0.08) 46%, rgba(14, 15, 19, 0.92) 86%),
+        repeating-linear-gradient(90deg, #1b1d22 0px, #262930 28px, #16181d 56px);
     }
 
     .stage-root {
@@ -140,17 +143,22 @@
     }
 
     body[data-ui="booth"] .device-shell {
-      width: 446px;
-      max-height: 856px;
-      border-radius: 28px;
-      padding: 10px 12px 10px;
-      background: linear-gradient(160deg, #ece8e3 0%, #d4cfc9 38%, #dfdbd5 72%, #c2bcb5 100%);
-      border: 2px solid #f7f4f0;
+      width: 454px;
+      max-height: 866px;
+      border-radius: 18px;
+      padding: 14px 16px 14px;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 3px),
+        linear-gradient(108deg, #d8d7d4 0%, #ecebe8 24%, #cecdc9 52%, #e4e3e0 78%, #b9b8b4 100%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       box-shadow:
-        0 46px 130px rgba(0, 0, 0, 0.90),
-        0 0 0 2px #58524d,
-        inset 0 2px 3px rgba(255, 255, 255, 0.85),
-        inset 0 -3px 6px rgba(40, 34, 30, 0.25);
+        0 48px 130px rgba(0, 0, 0, 0.86),
+        0 0 0 1px rgba(0, 0, 0, 0.34),
+        0 0 0 6px rgba(42, 43, 48, 0.65),
+        inset 0 2px 1px rgba(255, 255, 255, 0.94),
+        inset 2px 0 6px rgba(255, 255, 255, 0.38),
+        inset -3px 0 8px rgba(24, 24, 26, 0.20),
+        inset 0 -3px 8px rgba(24, 24, 26, 0.22);
     }
 
     body[data-ui="booth"] .device-shell.is-street {
@@ -199,10 +207,27 @@
       transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease, padding 0.44s ease;
     }
     body[data-ui="booth"] .device-shell.is-inner .kiosk-hw-top {
-      max-height: 76px;
+      max-height: 84px;
       opacity: 1;
-      padding: 2px 10px 8px;
+      padding: 2px 8px 12px;
       pointer-events: auto;
+    }
+    .hw-speaker {
+      display: grid; grid-template-columns: repeat(4, 3px); gap: 3px;
+      margin-top: 3px; opacity: 0.45;
+    }
+    .hw-speaker i { width: 2.5px; height: 2.5px; border-radius: 50%; background: #2c2b29; display: block; box-shadow: inset 0 1px 0 #000, 0 0.5px 0 rgba(255,255,255,0.8); }
+    .hw-cam-bay {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 6px 14px; border-radius: 999px;
+      background: linear-gradient(180deg, #b8b7b3 0%, #dcdbd8 100%);
+      border: 1px solid rgba(255,255,255,0.72);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.22), 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .hw-strip-lamp {
+      width: 24px; height: 6px; border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 10px 2px rgba(255, 250, 240, 0.92);
     }
 
     .hw-meta { display: flex; flex-direction: column; gap: 3px; min-width: 112px; }
@@ -282,11 +307,38 @@
       user-select: none;
       transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease, padding 0.44s ease;
     }
-    body[data-ui="booth"] .device-shell.is-inner .kiosk-hw-bottom {
-      max-height: 44px;
+    body[data-ui="booth"] .device-shell.is-monitor .kiosk-hw-bottom {
+      max-height: 56px;
       opacity: 1;
-      padding: 8px 12px 2px;
+      padding: 12px 8px 2px;
       pointer-events: auto;
+    }
+    .nfc-pad {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 26px; border-radius: 5px;
+      background: linear-gradient(180deg, #25262a 0%, #141518 100%);
+      border: 1px solid #8a8985;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.75);
+      color: rgba(244,243,239,0.58); font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
+      font-family: ui-monospace, monospace;
+    }
+    .monitor-bezel-chin {
+      display: none;
+      height: 18px; flex-shrink: 0;
+      background: #090a0c;
+      align-items: center; justify-content: space-between;
+      padding: 0 12px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      position: relative; z-index: 32;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .monitor-bezel-chin { display: flex; }
+    .chin-mark {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 7px; letter-spacing: 2.6px; color: rgba(244,243,239,0.34); font-weight: 700;
+    }
+    .chin-led {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: #48e59b; box-shadow: 0 0 6px rgba(72,229,155,0.85);
     }
 
     .dispenser-slot {
@@ -334,16 +386,35 @@
       transition: border-radius 0.35s ease, background 0.35s ease;
     }
     body[data-ui="booth"] .device-shell.is-inner .screen-frame {
-      border-radius: 16px;
-      border: 3px solid #1e1d1c;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 1px 0 rgba(255,255,255,0.72);
-      background: #f4f0eb;
-      color: var(--ink);
+      border-radius: 12px;
+      border: 6px solid #090a0c;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 0 0 1px rgba(0, 0, 0, 0.26),
+        0 2px 0 rgba(255, 255, 255, 0.78),
+        0 10px 26px rgba(0, 0, 0, 0.18);
+      background: #101115;
+      color: #f4f3ef;
+      transition: background 0.45s ease, border-color 0.45s ease, border-width 0.45s ease, box-shadow 0.45s ease;
+    }
+    /* Step 1–3：嵌入式哑光黑电脑触控屏微弱玻璃反光 */
+    body[data-ui="booth"] .device-shell.is-monitor .screen-frame::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 45;
+      background: linear-gradient(128deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.0) 28%, rgba(255,255,255,0.0) 76%, rgba(255,255,255,0.025) 100%);
+    }
+    /* Step 4：视角下移至下方拉丝金属取片舱（与上方黑屏电脑区分） */
+    body[data-ui="booth"] .device-shell.is-pickup .screen-frame {
+      border: 1px solid rgba(28, 28, 30, 0.18);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #dfdedb 0%, #d3d2ce 100%);
+      color: #181a1f;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.08), 0 1px 0 rgba(255,255,255,0.85);
     }
     body[data-ui="booth"] .device-shell.is-street .screen-frame {
       border-radius: inherit;
       border: none;
-      background: #101729;
+      box-shadow: none;
+      background: #14161b;
       color: var(--cream);
     }
 
@@ -372,29 +443,19 @@
     }
     .device-shell.is-inner .shell-bg.bg-welcome { opacity: 0; }
 
-    /* 线下机台内部：明亮温润瓷白迷你拍照间（带左右虚化丝绒门帘边缘，绝非暗房） */
+    /* 机台内嵌入式电脑屏幕底纹（Step 1–3 深哑光曜石黑，Step 4 拉丝银金属取片壁） */
     body[data-ui="booth"] .shell-bg.bg-welcome,
     body[data-ui="booth"] .shell-bg.bg-studio { opacity: 0 !important; }
     .booth-screen-bg {
       position: absolute; inset: 0; pointer-events: none; z-index: 0;
-      opacity: 0; transition: opacity 0.45s ease;
+      opacity: 0; transition: opacity 0.45s ease, background 0.45s ease;
       background:
-        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 252, 246, 0.96) 0%, rgba(255, 248, 240, 0.42) 55%, transparent 100%),
-        radial-gradient(circle at 18% 18%, rgba(208, 226, 244, 0.52) 0%, transparent 48%),
-        radial-gradient(circle at 84% 82%, rgba(238, 206, 214, 0.48) 0%, transparent 50%),
-        radial-gradient(rgba(24, 26, 32, 0.045) 1px, transparent 1px),
-        linear-gradient(180deg, #faf7f3 0%, #f3eee8 100%);
-      background-size: auto, auto, auto, 18px 18px, auto;
+        radial-gradient(ellipse 80% 44% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, transparent 70%),
+        linear-gradient(180deg, #121318 0%, #0d0e12 100%);
     }
-    .booth-screen-bg::before,
-    .booth-screen-bg::after {
-      content: ""; position: absolute; top: 0; bottom: 0; width: 12px;
-      pointer-events: none; opacity: 0.72;
-      background: linear-gradient(90deg, rgba(78, 48, 62, 0.48), rgba(78, 48, 62, 0));
-    }
-    .booth-screen-bg::after {
-      left: auto; right: 0;
-      background: linear-gradient(270deg, rgba(78, 48, 62, 0.48), rgba(78, 48, 62, 0));
+    body[data-ui="booth"] .device-shell.is-pickup .booth-screen-bg {
+      background:
+        linear-gradient(180deg, #e1e0dd 0%, #d4d3cf 100%);
     }
     body[data-ui="booth"] .device-shell.is-inner .booth-screen-bg { opacity: 1; }
     .booth-interior-photo {
@@ -402,7 +463,7 @@
       background-size: cover; background-position: center;
       opacity: 0; transition: opacity 0.45s ease;
     }
-    body[data-ui="booth"] .device-shell.is-inner .booth-interior-photo.has-img { opacity: 0.24; }
+    body[data-ui="booth"] .device-shell.is-inner .booth-interior-photo.has-img { opacity: 0.14; }
 
     /* ==================== 路边冬日街景 · 多层视差拍照亭舞台 ==================== */
     .street-stage {
@@ -436,211 +497,178 @@
     .fairy-dot.d3 { animation-delay: 1.7s; animation-duration: 2.5s; }
     @keyframes fairyTwinkle { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
 
-    /* 独立路边拍照亭（微右偏，使中央挂帘门洞精确落在视口 x=50%） */
+    /* 极简独立路边拍照亭（上移至 top:43%，让底部两枚按钮落在干净留白路面上） */
     .street-layer-booth {
       position: absolute;
-      left: 50%; top: 53%;
-      width: 244px; height: 378px;
-      margin-left: -94px; margin-top: -196px;
+      left: 50%; top: 43%;
+      width: 218px; height: 322px;
+      margin-left: -90px; margin-top: -162px;
       transform: translate3d(var(--px), var(--py), 0) scale(1);
-      transform-origin: 38.5% 56%;
-      transition: transform 0.24s ease-out;
+      transform-origin: 41% 56%;
+      transition: transform 0.28s ease-out;
       will-change: transform;
       pointer-events: auto;
       cursor: pointer;
     }
-    /* 门洞洒向雪地人行道的暖白光毯 */
+    /* 门洞洒向微湿石板路面的克制暖白光毯 */
     .booth-floor-spill {
       position: absolute;
-      left: 2px; bottom: -84px;
-      width: 184px; height: 92px;
-      background: linear-gradient(180deg, rgba(255, 241, 214, 0.56) 0%, rgba(255, 232, 198, 0.16) 55%, rgba(255, 232, 198, 0) 100%);
-      clip-path: polygon(11% 0%, 89% 0%, 100% 100%, 0% 100%);
-      filter: blur(5px);
+      left: 10px; bottom: -96px;
+      width: 158px; height: 102px;
+      background: linear-gradient(180deg, rgba(255, 246, 232, 0.34) 0%, rgba(255, 242, 224, 0.10) 52%, rgba(255, 242, 224, 0) 100%);
+      clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
+      filter: blur(7px);
       pointer-events: none;
       transition: opacity 0.45s ease;
     }
     .street-booth-shadow {
-      position: absolute; left: -12px; right: -14px; bottom: -16px; height: 24px;
-      background: radial-gradient(ellipse at center, rgba(6, 9, 20, 0.68) 0%, rgba(6, 9, 20, 0) 74%);
+      position: absolute; left: -14px; right: -14px; bottom: -14px; height: 22px;
+      background: radial-gradient(ellipse at center, rgba(4, 5, 8, 0.74) 0%, rgba(4, 5, 8, 0) 74%);
       pointer-events: none;
     }
     .booth-kiosk-box {
       position: relative; width: 100%; height: 100%;
-      border-radius: 18px 18px 8px 8px;
-      background: linear-gradient(155deg, #f8f4ef 0%, #ebe5dd 56%, #d9d2c9 100%);
-      border: 2px solid #ffffff;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(160deg, #ecebe8 0%, #dedcd8 54%, #ceccc7 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow:
-        0 24px 56px rgba(6, 9, 22, 0.62),
-        0 0 42px rgba(255, 236, 208, 0.24),
-        inset 0 2px 3px rgba(255, 255, 255, 0.92),
-        inset -6px 0 12px rgba(58, 50, 46, 0.12);
+        0 26px 64px rgba(0, 0, 0, 0.68),
+        0 0 48px rgba(255, 244, 228, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset -5px 0 10px rgba(28, 28, 30, 0.10);
       display: flex; flex-direction: column;
-      padding: 10px 10px 0;
+      padding: 8px 8px 0;
       overflow: hidden;
     }
-    /* 亭顶柔光积雪 */
+    /* 极薄建筑感积雪高光 */
     .booth-roof-snow {
-      position: absolute; top: -4px; left: 8px; right: 8px; height: 10px;
+      position: absolute; top: -2px; left: 4px; right: 4px; height: 5px;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(226,238,250,0.82) 100%);
-      filter: blur(0.6px); z-index: 8; pointer-events: none;
-      box-shadow: 0 2px 6px rgba(18, 26, 48, 0.22);
+      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(232,236,242,0.45) 100%);
+      filter: blur(0.5px); z-index: 8; pointer-events: none;
     }
-    /* 顶部发光灯箱招牌 */
+    /* 顶部极简克制黑底背光灯牌（高奢建筑感） */
     .booth-sign-box {
-      height: 54px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(180deg, #9d2424 0%, #7d1a1e 100%);
-      border: 1.5px solid #e6d6c8;
-      box-shadow:
-        0 0 26px rgba(255, 130, 108, 0.52),
-        inset 0 0 14px rgba(255, 198, 170, 0.24);
+      height: 44px; border-radius: 6px; flex-shrink: 0;
+      background: #141518;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      margin-bottom: 10px;
-      animation: signGlowPulse 4s ease-in-out infinite;
-    }
-    @keyframes signGlowPulse {
-      0%, 100% { box-shadow: 0 0 20px rgba(255, 132, 110, 0.45), inset 0 0 12px rgba(255, 198, 170, 0.22); }
-      50% { box-shadow: 0 0 34px rgba(255, 152, 124, 0.78), inset 0 0 18px rgba(255, 224, 196, 0.42); }
+      margin-bottom: 8px;
     }
     .booth-sign-main {
-      font-family: Georgia, "Times New Roman", serif; font-style: italic;
-      font-size: 20px; font-weight: 800; letter-spacing: 2px; color: #fff6e8; line-height: 1.05;
-      text-shadow: 0 0 10px rgba(255, 228, 196, 0.85), 0 0 20px rgba(255, 130, 100, 0.55);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px; font-weight: 700; letter-spacing: 3.6px; color: #f7f5f0; line-height: 1.05;
+      text-shadow: 0 0 14px rgba(255, 248, 236, 0.45);
     }
     .booth-sign-sub {
       font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 7px; font-weight: 800; letter-spacing: 2.2px; color: rgba(255, 236, 212, 0.86); margin-top: 2px;
+      font-size: 6px; font-weight: 600; letter-spacing: 2.8px; color: rgba(247, 245, 240, 0.52); margin-top: 3px;
     }
     .booth-facade-row {
-      flex: 1; display: flex; gap: 9px; min-height: 0;
+      flex: 1; display: flex; gap: 7px; min-height: 0;
     }
-    /* 中央凹陷门洞 + 内部微缩明亮摄影间 */
+    /* 中央凹陷门洞 + 内部明亮微缩摄影间（可见嵌入式黑屏电脑） */
     .booth-doorway {
-      width: 150px; height: 100%;
-      border-radius: 10px 10px 0 0;
-      border: 2.5px solid #c3bbb2; border-bottom: none;
+      width: 146px; height: 100%;
+      border-radius: 5px 5px 0 0;
+      border: 1.5px solid #bfbdb8; border-bottom: none;
       position: relative; overflow: hidden;
-      background: linear-gradient(180deg, #fffdf8 0%, #f6efe6 60%, #e7dfd6 100%);
-      box-shadow: inset 0 6px 18px rgba(42, 34, 30, 0.24);
+      background: linear-gradient(180deg, #faf8f4 0%, #f1ede6 62%, #e2ded7 100%);
+      box-shadow: inset 0 6px 18px rgba(18, 18, 20, 0.22);
       flex-shrink: 0;
     }
     .booth-mini-interior {
       position: absolute; inset: 0;
       display: flex; flex-direction: column; align-items: center;
-      padding-top: 40px; gap: 14px;
-      background:
-        radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 245, 228, 0.72) 48%, rgba(224, 214, 206, 0.85) 100%);
+      padding-top: 34px; gap: 12px;
+      background: radial-gradient(circle at 50% 24%, rgba(255, 253, 248, 0.98) 0%, rgba(246, 241, 232, 0.78) 54%, rgba(214, 210, 204, 0.92) 100%);
     }
     .mini-ring {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 3px solid #ffffff;
-      background: #232730;
-      box-shadow: 0 0 18px 6px rgba(255, 248, 232, 0.95);
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: #141518;
+      box-shadow: 0 0 18px 6px rgba(255, 250, 240, 0.95);
     }
     .mini-screen {
-      width: 56px; height: 74px; border-radius: 6px;
-      border: 2px solid #2b2a29;
-      background: linear-gradient(160deg, #ffffff 0%, #e9f0f8 50%, #f5e6eb 100%);
-      box-shadow: 0 0 20px rgba(255, 244, 230, 0.9), 0 4px 10px rgba(0,0,0,0.16);
+      width: 58px; height: 78px; border-radius: 4px;
+      border: 2.5px solid #121316;
+      background: linear-gradient(155deg, #1b1d22 0%, #0e0f12 100%);
+      box-shadow: 0 0 18px rgba(255, 248, 238, 0.55), 0 4px 12px rgba(0,0,0,0.22);
       position: relative;
     }
     .mini-screen::after {
-      content: ""; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 12px;
-      border-radius: 3px; background: #1c1e24;
+      content: ""; position: absolute; left: 10px; right: 10px; top: 14px; bottom: 16px;
+      border-radius: 2px; border: 1px solid rgba(255,255,255,0.22);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
     }
     .mini-stool {
-      width: 44px; height: 10px; border-radius: 999px;
-      background: linear-gradient(180deg, #d7cfc6, #b7aea4);
-      margin-top: auto; margin-bottom: 34px;
-      box-shadow: 0 16px 0 -3px #a0978e, 0 28px 10px rgba(40,34,30,0.18);
+      width: 36px; height: 8px; border-radius: 999px;
+      background: #c8c5bf;
+      margin-top: auto; margin-bottom: 28px;
+      box-shadow: 0 14px 0 -3px #9d9a94;
     }
     .booth-door-bloom {
       position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      background: radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(255,250,242,0.92) 55%, rgba(246,240,234,0.85) 100%);
+      background: radial-gradient(circle at 50% 44%, #181a20 0%, #0f1014 75%);
       opacity: 0; transition: opacity 0.42s ease;
     }
-    /* 黄铜帘杆与真实双开褶皱丝绒门帘 */
+    /* 细哑光黑金属帘杆与极简冷灰炭色褶皱丝绒门帘 */
     .curtain-rod {
-      position: absolute; top: 8px; left: 0; right: 0; height: 4px; z-index: 7;
-      background: linear-gradient(180deg, #f3e2c2, #b89460);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.34);
+      position: absolute; top: 7px; left: 0; right: 0; height: 3px; z-index: 7;
+      background: #232428;
     }
     .door-curtain {
-      position: absolute; top: 10px; bottom: 0; width: 47%; z-index: 6;
+      position: absolute; top: 9px; bottom: 0; width: 43%; z-index: 6;
       background:
         repeating-linear-gradient(
           90deg,
-          #4b5f70 0px,
-          #6b8294 9px,
-          #556a7c 15px,
-          #3b4c5b 22px
+          #2c3038 0px,
+          #424752 8px,
+          #31353e 14px,
+          #20232a 20px
         );
-      box-shadow: inset 0 8px 12px rgba(0,0,0,0.34), 0 0 14px rgba(14,20,28,0.36);
-      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 8px 14px rgba(0,0,0,0.42), 0 0 14px rgba(8,10,14,0.36);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
-    .door-curtain.left {
-      left: 0; transform-origin: left center;
-      border-right: 1px solid rgba(255, 224, 232, 0.24);
-      border-radius: 0 0 3px 0;
-    }
-    .door-curtain.right {
-      right: 0; transform-origin: right center;
-      border-left: 1px solid rgba(255, 224, 232, 0.24);
-      border-radius: 0 0 0 3px;
-    }
-    /* 右侧窄功能柱（抽象色卡 + 外部金属取片口） */
+    .door-curtain.left { left: 0; transform-origin: left center; border-right: 1px solid rgba(255,255,255,0.14); }
+    .door-curtain.right { right: 0; transform-origin: right center; border-left: 1px solid rgba(255,255,255,0.14); }
+    /* 极简右侧窄铝板（仅 24H 状态点 + 底部外部取片口） */
     .booth-side-panel {
       flex: 1; display: flex; flex-direction: column; align-items: center;
-      padding: 6px 2px 14px; gap: 10px;
-      border-left: 1px solid rgba(60, 52, 46, 0.14);
+      padding: 10px 2px 14px;
+      border-left: 1px solid rgba(24, 24, 26, 0.12);
     }
     .side-ready-dot {
-      display: flex; align-items: center; gap: 3px;
-      font-family: ui-monospace, monospace; font-size: 6px; font-weight: 800;
-      color: #4f4843; letter-spacing: 0.8px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-family: ui-monospace, monospace; font-size: 6px; font-weight: 700;
+      color: #54534f; letter-spacing: 1px;
     }
     .side-ready-dot i {
       width: 5px; height: 5px; border-radius: 50%; display: block;
-      background: #48e59b; box-shadow: 0 0 6px #48e59b;
+      background: #48e59b; box-shadow: 0 0 6px rgba(72,229,155,0.75);
     }
-    .side-swatch-col {
-      display: flex; flex-direction: column; gap: 5px; width: 100%; align-items: center;
-    }
-    .side-swatch {
-      width: 34px; height: 42px; border-radius: 4px;
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(32, 26, 24, 0.16);
-      padding: 3px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
-      background: #f6f2ed;
-    }
-    .side-swatch span { border-radius: 1px; background: #d8e2ec; }
-    .side-swatch.s2 span { background: #e8d2d9; }
-    .side-swatch.s3 { background: #262930; }
-    .side-swatch.s3 span { background: #4a505d; }
     .side-dispenser-mini {
-      margin-top: auto; width: 42px; height: 34px; border-radius: 6px;
-      background: linear-gradient(180deg, #b8b1a9 0%, #8e8780 100%);
-      border: 1px solid #ece7e1;
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.16);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      padding: 4px;
+      margin-top: auto; width: 32px; height: 28px; border-radius: 4px;
+      background: linear-gradient(180deg, #bfbeb9 0%, #9b9a95 100%);
+      border: 1px solid #f0efec;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
     .side-dispenser-mini span {
-      font-family: ui-monospace, monospace; font-size: 5px; font-weight: 800;
-      letter-spacing: 1px; color: #2b2724;
+      font-family: ui-monospace, monospace; font-size: 4.5px; font-weight: 800;
+      letter-spacing: 0.9px; color: #363634;
     }
     .side-dispenser-mini .slit {
-      width: 30px; height: 12px; border-radius: 3px;
-      background: linear-gradient(180deg, #0b0a0a 0%, #2a2826 100%);
-      box-shadow: inset 0 3px 5px rgba(0,0,0,0.9), 0 0 6px rgba(255,220,168,0.45);
+      width: 22px; height: 9px; border-radius: 2px;
+      background: #0d0e10;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.9);
     }
 
     .street-layer-fg {
       position: absolute; inset: 0; pointer-events: none; z-index: 4;
       background:
-        linear-gradient(180deg, rgba(12, 17, 32, 0.56) 0%, rgba(12, 17, 32, 0.04) 24%, rgba(12, 17, 32, 0.0) 64%, rgba(10, 14, 26, 0.80) 100%);
+        linear-gradient(180deg, rgba(12, 13, 17, 0.56) 0%, rgba(12, 13, 17, 0.0) 22%, rgba(12, 13, 17, 0.0) 60%, rgba(10, 11, 14, 0.86) 100%);
     }
 
     /* 第一人称步行推门进入动效（带真实 2 步微起伏 + 视差拉开） */
@@ -762,17 +790,8 @@
     }
     body[data-ui="booth"] .device-shell.is-inner .booth-home-pill { display: inline-flex; align-items: center; gap: 4px; }
 
-    /* 线下机台 4 步进度条 */
-    .kiosk-stepper {
-      display: none;
-      padding: 6px 14px 4px;
-      gap: 4px;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      z-index: 25;
-    }
-    body[data-ui="booth"] .device-shell.is-inner .kiosk-stepper { display: flex; }
+    /* 不剧透后续步骤：隐藏顶部步骤总览条 */
+    .kiosk-stepper { display: none !important; }
     .ks-item {
       flex: 1;
       display: flex; align-items: center; justify-content: center; gap: 4px;
@@ -913,15 +932,37 @@
 
     .fx-booth-bloom {
       position: absolute; inset: 0; z-index: 57; pointer-events: none;
-      background: radial-gradient(circle at 50% 44%, #ffffff 0%, #fbf7f2 60%, #f0e6e0 100%);
+      background: radial-gradient(circle at 50% 44%, #1f222a 0%, #0d0e12 72%);
       opacity: 0;
     }
     @keyframes boothBloomRun {
       0%   { opacity: 0; }
-      34%  { opacity: 0.96; }
+      38%  { opacity: 0.96; }
       100% { opacity: 0; }
     }
-    .fx-booth-bloom.run { animation: boothBloomRun 0.62s ease-out forwards; }
+    .fx-booth-bloom.run { animation: boothBloomRun 0.64s ease-out forwards; }
+
+    /* Step 3 → 4：电脑屏幕上移，视角顺滑下俯至下方银色取片舱 */
+    @keyframes monitorPanUpOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(-42%) scale(0.96); }
+    }
+    @keyframes pickupPanUpIn {
+      from { opacity: 0; transform: translateY(38%) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pickupPanDownOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(36%) scale(0.96); }
+    }
+    @keyframes monitorPanDownIn {
+      from { opacity: 0; transform: translateY(-34%) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tx-monitor-pan-out  { animation: monitorPanUpOut 0.56s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+    .tx-pickup-pan-in    { animation: pickupPanUpIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tx-pickup-pan-out   { animation: pickupPanDownOut 0.48s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+    .tx-monitor-pan-in   { animation: monitorPanDownIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     /* 相框卡片级联入场 */
     @keyframes cardPop {
@@ -1152,7 +1193,11 @@
       margin-bottom: 4px;
       animation: blinkLamp 1.8s infinite;
     }
-    body[data-ui="booth"] .booth-touch-hint { display: block; }
+    body[data-ui="booth"] .booth-touch-hint {
+      display: block; color: rgba(246, 245, 241, 0.62);
+      font-size: 9px; letter-spacing: 2.8px; margin-bottom: 6px;
+      animation: none;
+    }
 
     /* 严格二选一按钮 */
     .welcome-actions {
@@ -1181,21 +1226,24 @@
       box-shadow: 0 16px 36px rgba(15, 12, 24, 0.36);
     }
     body[data-ui="booth"] .entry-btn {
-      border-radius: 18px; border: 1.5px solid rgba(255,255,255,0.88);
-      box-shadow: 0 12px 28px rgba(6, 10, 22, 0.52), 0 4px 0 rgba(20, 22, 30, 0.72);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     body[data-ui="booth"] .entry-btn:active {
-      transform: translateY(3px); box-shadow: 0 6px 16px rgba(6,10,22,0.5), 0 1px 0 rgba(20,22,30,0.72);
+      transform: scale(0.982); box-shadow: 0 6px 16px rgba(0,0,0,0.48);
     }
-    body[data-ui="booth"] .entry-btn.solo { background: rgba(252, 249, 244, 0.94); color: #181a20; }
+    body[data-ui="booth"] .entry-btn.solo {
+      background: rgba(246, 245, 241, 0.96); color: #121316;
+      border-color: rgba(255,255,255,0.96);
+    }
     body[data-ui="booth"] .entry-btn.together {
-      background: linear-gradient(135deg, rgba(28, 26, 36, 0.88), rgba(112, 52, 70, 0.88));
-      border-color: rgba(242, 206, 216, 0.56);
-      color: #ffffff;
-      box-shadow: 0 12px 28px rgba(6, 10, 22, 0.56), 0 4px 0 rgba(140, 63, 82, 0.85);
+      background: rgba(20, 21, 26, 0.72);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #f6f5f1;
     }
-    body[data-ui="booth"] .entry-btn.together:active { box-shadow: 0 6px 16px rgba(6,10,22,0.5), 0 1px 0 rgba(140,63,82,0.85); }
+    body[data-ui="booth"] .entry-btn.together:active { background: rgba(30, 32, 38, 0.88); }
 
     .entry-row { display: flex; align-items: baseline; gap: 8px; }
     .entry-cn { font-size: 16px; font-weight: 800; letter-spacing: 0.6px; }
@@ -1273,10 +1321,7 @@
       align-items: center; gap: 10px;
     }
     body[data-ui="booth"] .frame-empty-state { color: rgba(24,26,32,0.62); }
-    .count-filter-rail {
-      display: flex; gap: 6px; padding: 0 16px 8px;
-      overflow-x: auto; flex-shrink: 0;
-    }
+    .count-filter-rail { display: none !important; }
     .count-filter-rail::-webkit-scrollbar { display: none; }
     .cf-pill {
       flex-shrink: 0; padding: 5px 11px; border-radius: 999px;
@@ -1855,17 +1900,21 @@
       transition: transform 0.2s ease;
     }
     body[data-ui="booth"] .pickup-bay.phase-picked .print-eject-wrap {
-      overflow: visible;
+      overflow: hidden;
+      align-items: center;
     }
     body[data-ui="booth"] .pickup-bay.phase-picked .print-drop-card {
       z-index: 16;
-      transform: translateY(var(--pick-y)) rotate(0deg) scale(1);
+      height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px 0;
+      transform: translateY(0) rotate(0deg) scale(1);
       transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: default;
     }
     body[data-ui="booth"] .pickup-bay.phase-picked .print-eject-wrap canvas {
-      max-width: 96%; max-height: 330px;
-      box-shadow: 0 22px 46px rgba(18, 16, 14, 0.34);
+      max-width: 92%; max-height: 100%;
+      box-shadow: 0 18px 38px rgba(18, 16, 14, 0.30);
     }
     body[data-ui="booth"] .pickup-bay.phase-picked .pickup-head,
     body[data-ui="booth"] .pickup-bay.phase-picked .pickup-tray-lip,
@@ -2014,6 +2063,137 @@
     body[data-ui="booth"] .toast { background: #181a20; color: #ffffff; border: 1px solid rgba(255,255,255,0.2); }
     .toast.show { opacity: 1; }
 
+    /* ==================== 嵌入式哑光黑电脑屏幕统一高级主题（Step 1–3） ==================== */
+    body[data-ui="booth"] .device-shell.is-monitor .step-indicator { color: rgba(244,243,239,0.88); letter-spacing: 1.8px; }
+    body[data-ui="booth"] .device-shell.is-monitor .back-btn,
+    body[data-ui="booth"] .device-shell.is-monitor .booth-home-pill {
+      background: rgba(255,255,255,0.06); color: #f4f3ef;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .ks-item {
+      background: rgba(255,255,255,0.04); color: rgba(244,243,239,0.44);
+      border: 1px solid rgba(255,255,255,0.10); border-radius: 6px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .ks-item.done {
+      background: rgba(217,176,97,0.12); color: #e6c989; border-color: rgba(217,176,97,0.34);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .ks-item.current {
+      background: #f4f3ef; color: #101115; border-color: #f4f3ef; box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .step-h1 { color: #f6f5f1; font-weight: 700; letter-spacing: 0.4px; }
+    body[data-ui="booth"] .device-shell.is-monitor .step-h2 { color: rgba(244,243,239,0.52); }
+    body[data-ui="booth"] .device-shell.is-monitor .bottom-bar {
+      background: linear-gradient(180deg, rgba(16,17,21,0) 0%, rgba(16,17,21,0.96) 28%);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .btn-next {
+      background: #f6f5f1; color: #101115; border: 1px solid #f6f5f1;
+      border-radius: 10px; box-shadow: none; font-weight: 800;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .btn-next:active { transform: scale(0.985); box-shadow: none; }
+    body[data-ui="booth"] .device-shell.is-monitor .btn-ghost-sm {
+      background: rgba(255,255,255,0.06); color: rgba(244,243,239,0.88);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .sf-pill,
+    body[data-ui="booth"] .device-shell.is-monitor .cf-pill {
+      background: rgba(255,255,255,0.05); color: rgba(244,243,239,0.68);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 7px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .sf-pill.active,
+    body[data-ui="booth"] .device-shell.is-monitor .cf-pill.active {
+      background: #f4f3ef; color: #101115; border-color: #f4f3ef;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .frame-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 10px; box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .frame-card.selected {
+      background: rgba(217,176,97,0.10); border: 1.5px solid #d9b061;
+      box-shadow: 0 0 0 1px rgba(217,176,97,0.35), 0 8px 20px rgba(0,0,0,0.42);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .mini-diagram {
+      background: rgba(0,0,0,0.42); border-color: rgba(255,255,255,0.08);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .fc-code { color: #f6f5f1; }
+    body[data-ui="booth"] .device-shell.is-monitor .fc-desc { color: rgba(244,243,239,0.48); }
+    body[data-ui="booth"] .device-shell.is-monitor .fc-pill {
+      background: rgba(255,255,255,0.08); color: rgba(244,243,239,0.82); border-color: rgba(255,255,255,0.14);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .fc-series {
+      background: rgba(16,17,21,0.82); color: #e6c989; border: 1px solid rgba(217,176,97,0.42);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .fc-anim {
+      background: rgba(16,17,21,0.82); color: rgba(244,243,239,0.86); border: 1px solid rgba(255,255,255,0.18);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .src-card,
+    body[data-ui="booth"] .device-shell.is-monitor .slot-tile,
+    body[data-ui="booth"] .device-shell.is-monitor .relay-status-pill,
+    body[data-ui="booth"] .device-shell.is-monitor .relay-box,
+    body[data-ui="booth"] .device-shell.is-monitor .solo-switch-link,
+    body[data-ui="booth"] .device-shell.is-monitor .fine-btn {
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; box-shadow: none; color: #f4f3ef;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .src-card .lbl,
+    body[data-ui="booth"] .device-shell.is-monitor .relay-title,
+    body[data-ui="booth"] .device-shell.is-monitor .orb-lbl,
+    body[data-ui="booth"] .device-shell.is-monitor .sl-row { color: #f4f3ef; }
+    body[data-ui="booth"] .device-shell.is-monitor .src-card .sub,
+    body[data-ui="booth"] .device-shell.is-monitor .relay-sub,
+    body[data-ui="booth"] .device-shell.is-monitor .slot-empty-txt { color: rgba(244,243,239,0.52); }
+    body[data-ui="booth"] .device-shell.is-monitor .slot-tile.filled { border-color: #d9b061; }
+    body[data-ui="booth"] .device-shell.is-monitor .slot-tile.targeted { box-shadow: 0 0 0 2px #d9b061; }
+    body[data-ui="booth"] .device-shell.is-monitor .slot-plus { border-color: rgba(244,243,239,0.36); color: #f4f3ef; }
+    body[data-ui="booth"] .device-shell.is-monitor .slot-badge { background: rgba(16,17,21,0.88); color: #f4f3ef; border-color: rgba(255,255,255,0.28); }
+    body[data-ui="booth"] .device-shell.is-monitor .cam-box { border: 1.5px solid rgba(255,255,255,0.24); border-radius: 10px; }
+    body[data-ui="booth"] .device-shell.is-monitor .relay-link-box { background: rgba(0,0,0,0.45); color: #e6c989; border-color: rgba(217,176,97,0.32); }
+    body[data-ui="booth"] .device-shell.is-monitor .relay-btn { border-radius: 8px; border: 1px solid rgba(255,255,255,0.22); }
+    body[data-ui="booth"] .device-shell.is-monitor .relay-btn.main { background: #f4f3ef; color: #101115; border-color: #f4f3ef; }
+    body[data-ui="booth"] .device-shell.is-monitor .relay-btn.sub { background: rgba(255,255,255,0.06); color: #f4f3ef; }
+    body[data-ui="booth"] .device-shell.is-monitor .guest-banner { background: rgba(217,176,97,0.12); border-color: rgba(217,176,97,0.42); color: #f2dfb2; }
+    body[data-ui="booth"] .device-shell.is-monitor .studio-dock {
+      background: #0c0d10; border-top: 1px solid rgba(255,255,255,0.12); box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .tab-pill { color: rgba(244,243,239,0.52); border-radius: 7px; }
+    body[data-ui="booth"] .device-shell.is-monitor .tab-pill.active { background: rgba(255,255,255,0.12); color: #f6f5f1; }
+    body[data-ui="booth"] .device-shell.is-monitor .btn-print-go {
+      background: #f6f5f1; color: #101115; border: 1px solid #f6f5f1; border-radius: 8px; box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .orb-dot { border-color: rgba(255,255,255,0.24); }
+    body[data-ui="booth"] .device-shell.is-monitor .filter-orb.active .orb-dot {
+      border-color: #d9b061; box-shadow: 0 0 0 2px #d9b061, 0 0 14px rgba(217,176,97,0.45);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .m-chip {
+      background: rgba(255,255,255,0.06); color: rgba(244,243,239,0.85); border: 1px solid rgba(255,255,255,0.16); border-radius: 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .m-chip.active { background: #f4f3ef; color: #101115; border-color: #f4f3ef; }
+    body[data-ui="booth"] .device-shell.is-monitor .title-inline {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #f4f3ef; border-radius: 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .fine-popover,
+    body[data-ui="booth"] .device-shell.is-monitor .sheet-card {
+      background: #14161b; border: 1px solid rgba(255,255,255,0.20); border-radius: 12px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .sheet-title { color: #f4f3ef; border-color: rgba(255,255,255,0.12); }
+    body[data-ui="booth"] .device-shell.is-monitor .sheet-btn { background: rgba(255,255,255,0.07); color: #f4f3ef; border: 1px solid rgba(255,255,255,0.16); }
+    body[data-ui="booth"] .device-shell.is-monitor .sheet-btn.primary { background: #f4f3ef; color: #101115; }
+    body[data-ui="booth"] .device-shell.is-monitor .frame-empty-state { color: rgba(244,243,239,0.52); }
+
+    /* Step 4 银色取片舱底部按钮同步去卡通粗边 */
+    body[data-ui="booth"] .device-shell.is-pickup .btn-save-main {
+      border-radius: 12px; background: #141518; border: 1px solid #141518; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .btn-soft {
+      border-radius: 10px; background: rgba(255,255,255,0.82); border: 1px solid rgba(20,21,24,0.18); box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .export-mode-tabs {
+      border: 1px solid rgba(20,21,24,0.16); border-radius: 10px;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .back-btn,
+    body[data-ui="booth"] .device-shell.is-pickup .booth-home-pill {
+      border: 1px solid rgba(20,21,24,0.20); box-shadow: none;
+    }
+
     /* 移动端满屏适配 */
     @media (max-width: 500px) {
       .stage-root { padding: 6px; gap: 6px; }
@@ -2050,18 +2230,24 @@
       <span class="screw tl"></span><span class="screw tr"></span>
       <span class="screw bl"></span><span class="screw br"></span>
 
-      <!-- 线下机台顶部硬件头（镜头 + LED 环形灯 + 状态灯） -->
+      <!-- 真实不锈钢机台顶部硬件头（双侧柔光条 + 镜头环形灯 + 扬声器孔 + 状态灯） -->
       <div class="kiosk-hw-top">
         <div class="hw-meta">
-          <span class="hw-label">BOOTH NO.04</span>
+          <span class="hw-label">FRAME / 04</span>
           <span class="hw-status"><span class="hw-lamp" id="hwLamp"></span><span id="hwStatusTxt">READY</span></span>
+          <span class="hw-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
-        <div class="hw-ring-light" id="hwRingLight" title="机台环形补光灯">
-          <div class="hw-lens"></div>
+        <div class="hw-cam-bay">
+          <span class="hw-strip-lamp" aria-hidden="true"></span>
+          <div class="hw-ring-light" id="hwRingLight" title="机台环形补光灯">
+            <div class="hw-lens"></div>
+          </div>
+          <span class="hw-strip-lamp" aria-hidden="true"></span>
         </div>
         <div class="hw-meta right">
-          <span class="hw-label">SESSION TIME</span>
+          <span class="hw-label">NO.04 · 24H</span>
           <span class="hw-timer" id="hwTimer">03:00</span>
+          <span class="hw-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
       </div>
 
@@ -2072,163 +2258,79 @@
         <div class="booth-screen-bg"></div>
         <div class="booth-interior-photo" id="boothInteriorPhoto"></div>
 
-        <!-- 路边冬日街景 · 多层视差拍照亭舞台（仅街角模式 Step 0 与进出亭过渡显示） -->
+        <!-- 极简建筑感冬日街景 · 多层视差拍照亭舞台（仅街角模式 Step 0 与进出亭过渡显示） -->
         <div class="street-stage" id="streetStage">
           <div class="street-layer-bg">
             <div class="street-photo-override" id="streetPhotoOverride"></div>
             <svg viewBox="0 0 460 880" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#10182c"/>
-                  <stop offset="32%" stop-color="#253359"/>
-                  <stop offset="56%" stop-color="#5d526f"/>
-                  <stop offset="72%" stop-color="#a8808b"/>
-                  <stop offset="100%" stop-color="#1d202e"/>
+                  <stop offset="0%" stop-color="#111318"/>
+                  <stop offset="48%" stop-color="#1c2028"/>
+                  <stop offset="68%" stop-color="#2a2e38"/>
+                  <stop offset="100%" stop-color="#101216"/>
                 </linearGradient>
-                <linearGradient id="brickL" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#3a2326"/>
-                  <stop offset="68%" stop-color="#5b3438"/>
-                  <stop offset="100%" stop-color="#3f2428"/>
+                <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1d1f25"/>
+                  <stop offset="100%" stop-color="#272a32"/>
                 </linearGradient>
-                <linearGradient id="concR" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#32384a"/>
-                  <stop offset="45%" stop-color="#474f63"/>
-                  <stop offset="100%" stop-color="#2a3040"/>
-                </linearGradient>
-                <linearGradient id="winWarm" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fff0cc"/>
-                  <stop offset="55%" stop-color="#f3bd7d"/>
-                  <stop offset="100%" stop-color="#a86842"/>
+                <linearGradient id="wallR" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#272a32"/>
+                  <stop offset="100%" stop-color="#1a1c22"/>
                 </linearGradient>
                 <linearGradient id="roadG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#3a3d4e"/>
-                  <stop offset="28%" stop-color="#2b2e3d"/>
-                  <stop offset="100%" stop-color="#121520"/>
+                  <stop offset="0%" stop-color="#23262e"/>
+                  <stop offset="35%" stop-color="#181a20"/>
+                  <stop offset="100%" stop-color="#0d0e12"/>
                 </linearGradient>
-                <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#fff1cc" stop-opacity="0.92"/>
-                  <stop offset="30%" stop-color="#ffc982" stop-opacity="0.38"/>
-                  <stop offset="100%" stop-color="#ffc982" stop-opacity="0"/>
-                </radialGradient>
-                <radialGradient id="boothAura" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#ffe7c2" stop-opacity="0.46"/>
-                  <stop offset="55%" stop-color="#e8a4a0" stop-opacity="0.16"/>
-                  <stop offset="100%" stop-color="#e8a4a0" stop-opacity="0"/>
+                <radialGradient id="boothAura" cx="50%" cy="46%" r="50%">
+                  <stop offset="0%" stop-color="#f7efe4" stop-opacity="0.22"/>
+                  <stop offset="55%" stop-color="#d8dde8" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#d8dde8" stop-opacity="0"/>
                 </radialGradient>
                 <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="6"/>
+                  <feGaussianBlur stdDeviation="10"/>
                 </filter>
-                <pattern id="brickPat" width="18" height="9" patternUnits="userSpaceOnUse">
-                  <path d="M0 9 H18 M9 0 V4.5 M0 4.5 H18 M18 4.5 V9" stroke="rgba(20,10,12,0.28)" stroke-width="0.8" fill="none"/>
-                </pattern>
               </defs>
 
-              <!-- 暮蓝转玫瑰粉冬日天空 -->
+              <!-- 静谧暮灰天空 -->
               <rect width="460" height="880" fill="url(#skyG)"/>
-              <circle cx="358" cy="118" r="15" fill="#fff6e4" opacity="0.9"/>
-              <circle cx="364" cy="113" r="14" fill="#18223d"/>
-              <!-- 微弱星点 -->
-              <g fill="#fff8ec" opacity="0.65">
-                <circle cx="88" cy="96" r="1.3"/><circle cx="142" cy="72" r="1"/><circle cx="212" cy="108" r="1.4"/>
-                <circle cx="286" cy="84" r="1"/><circle cx="408" cy="148" r="1.2"/><circle cx="174" cy="142" r="0.9"/>
-              </g>
 
-              <!-- 远景街区低矮剪影 -->
-              <path d="M0 520 L0 310 L58 310 L58 286 L128 286 L128 360 L190 360 L190 330 L288 330 L288 362 L348 362 L348 274 L460 274 L460 520 Z" fill="#23283d" opacity="0.82"/>
+              <!-- 极简清水混凝土街角建筑立面（克制单色留白，零杂乱贴纸与霓虹） -->
+              <rect x="-10" y="168" width="136" height="398" fill="url(#wallL)"/>
+              <rect x="334" y="196" width="136" height="370" fill="url(#wallR)"/>
+              <rect x="122" y="254" width="216" height="312" fill="#20232b"/>
+              <!-- 细腻建筑分缝线 -->
+              <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                <line x1="0" y1="268" x2="126" y2="268"/><line x1="0" y1="368" x2="126" y2="368"/><line x1="0" y1="468" x2="126" y2="468"/>
+                <line x1="334" y1="296" x2="460" y2="296"/><line x1="334" y1="396" x2="460" y2="396"/><line x1="334" y1="496" x2="460" y2="496"/>
+                <line x1="126" y1="168" x2="126" y2="566"/><line x1="334" y1="196" x2="334" y2="566"/>
+              </g>
+              <!-- 两侧极微弱柔焦磨砂橱窗暖意 -->
+              <rect x="18" y="402" width="76" height="148" rx="3" fill="#f2dfc6" opacity="0.14" filter="url(#softGlow)"/>
+              <rect x="366" y="418" width="76" height="132" rx="3" fill="#f2dfc6" opacity="0.11" filter="url(#softGlow)"/>
 
-              <!-- 左侧红砖街角咖啡建筑 -->
-              <rect x="-10" y="218" width="142" height="432" fill="url(#brickL)"/>
-              <rect x="-10" y="218" width="142" height="432" fill="url(#brickPat)"/>
-              <rect x="-10" y="212" width="148" height="10" rx="2" fill="#e9eef6" opacity="0.72"/>
-              <!-- 左侧二楼暖光窗 -->
-              <rect x="18" y="264" width="38" height="62" rx="4" fill="url(#winWarm)" opacity="0.88"/>
-              <rect x="72" y="264" width="38" height="62" rx="4" fill="url(#winWarm)" opacity="0.74"/>
-              <g stroke="#2a1a1d" stroke-width="2" fill="none">
-                <rect x="18" y="264" width="38" height="62" rx="4"/><line x1="37" y1="264" x2="37" y2="326"/>
-                <rect x="72" y="264" width="38" height="62" rx="4"/><line x1="91" y1="264" x2="91" y2="326"/>
-              </g>
-              <!-- 左侧极简竖版磨砂灯箱（无任何品牌文字） -->
-              <rect x="118" y="346" width="22" height="68" rx="5" fill="#fff4e0" opacity="0.88" filter="url(#softGlow)"/>
-              <rect x="120" y="348" width="18" height="64" rx="4" fill="#fffaf0" stroke="#3c282b" stroke-width="1.5"/>
-              <rect x="125" y="362" width="8" height="8" rx="2" fill="#9d2424" opacity="0.75"/>
-              <line x1="129" y1="378" x2="129" y2="398" stroke="#3c282b" stroke-width="1.8" stroke-linecap="round"/>
-              <!-- 左侧一楼咖啡馆橱窗与深蓝遮雨棚 -->
-              <rect x="8" y="458" width="108" height="170" rx="4" fill="url(#winWarm)" opacity="0.92"/>
-              <path d="M8 458 H116 M62 458 V628" stroke="#2c1d20" stroke-width="2.5"/>
-              <circle cx="35" cy="496" r="6" fill="#fff9e8"/><line x1="35" y1="458" x2="35" y2="490" stroke="#3a2826" stroke-width="1.5"/>
-              <circle cx="88" cy="496" r="6" fill="#fff9e8"/><line x1="88" y1="458" x2="88" y2="490" stroke="#3a2826" stroke-width="1.5"/>
-              <polygon points="-4,432 126,432 134,462 -8,462" fill="#23426b"/>
-              <g fill="#f0f4fa" opacity="0.22">
-                <polygon points="10,432 26,432 28,462 8,462"/><polygon points="44,432 60,432 62,462 42,462"/>
-                <polygon points="78,432 94,432 96,462 76,462"/><polygon points="110,432 124,432 130,462 110,462"/>
-              </g>
-              <line x1="-2" y1="432" x2="126" y2="432" stroke="#f3f7fc" stroke-width="3" opacity="0.8"/>
+              <!-- 屋檐微弱薄雪线 -->
+              <line x1="0" y1="168" x2="126" y2="168" stroke="rgba(244,246,250,0.28)" stroke-width="2"/>
+              <line x1="334" y1="196" x2="460" y2="196" stroke="rgba(244,246,250,0.24)" stroke-width="2"/>
 
-              <!-- 右侧冷灰清水混凝土小店建筑 -->
-              <rect x="330" y="236" width="142" height="414" fill="url(#concR)"/>
-              <rect x="326" y="230" width="148" height="10" rx="2" fill="#e9eef6" opacity="0.72"/>
-              <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
-                <line x1="330" y1="308" x2="472" y2="308"/><line x1="330" y1="382" x2="472" y2="382"/><line x1="330" y1="456" x2="472" y2="456"/>
-              </g>
-              <!-- 右侧拱形暖光橱窗 -->
-              <path d="M352 626 V492 A46 46 0 0 1 444 492 V626 Z" fill="url(#winWarm)" opacity="0.86"/>
-              <path d="M352 626 V492 A46 46 0 0 1 444 492 V626 Z" fill="none" stroke="#232836" stroke-width="3"/>
-              <!-- 右侧深蓝雨棚（呼应参考视频） -->
-              <polygon points="340,446 468,446 468,476 334,476" fill="#1e3c68"/>
-              <line x1="340" y1="446" x2="468" y2="446" stroke="#eff4fa" stroke-width="3" opacity="0.78"/>
-              <!-- 右侧二楼暖窗 -->
-              <rect x="358" y="286" width="84" height="58" rx="4" fill="#d9c6b4" opacity="0.34" stroke="#232836" stroke-width="2"/>
-              <!-- 墙面暖红霓虹小装饰线（无品牌字） -->
-              <rect x="366" y="396" width="58" height="24" rx="12" fill="none" stroke="#ff7c66" stroke-width="2.2" opacity="0.9" filter="url(#softGlow)"/>
-              <rect x="366" y="396" width="58" height="24" rx="12" fill="none" stroke="#ffb8a4" stroke-width="1.2" opacity="0.92"/>
+              <!-- 拍照亭周围克制漫反射光晕 -->
+              <ellipse cx="230" cy="400" rx="176" ry="190" fill="url(#boothAura)"/>
 
-              <!-- 两侧冬日枯枝行道树与闪烁暖串灯 -->
-              <g stroke="#1b1c26" stroke-linecap="round" fill="none">
-                <path d="M44 650 Q48 520 34 370 M40 460 Q78 418 106 392 M36 420 Q12 378 -4 358 M42 396 Q68 352 94 334" stroke-width="4.5"/>
-                <path d="M424 650 Q416 510 432 356 M422 454 Q388 410 356 384 M426 408 Q448 368 468 344 M420 388 Q396 346 372 326" stroke-width="4.5"/>
+              <!-- 极简微湿石板人行道（大面积干净留白承托底部两枚按钮） -->
+              <rect x="0" y="556" width="460" height="324" fill="url(#roadG)"/>
+              <line x1="0" y1="556" x2="460" y2="556" stroke="rgba(244,246,250,0.16)" stroke-width="1"/>
+              <g stroke="rgba(255,255,255,0.04)" stroke-width="1">
+                <line x1="230" y1="556" x2="230" y2="880"/>
+                <line x1="142" y1="556" x2="26" y2="880"/>
+                <line x1="318" y1="556" x2="434" y2="880"/>
+                <line x1="0" y1="628" x2="460" y2="628"/>
+                <line x1="0" y1="718" x2="460" y2="718"/>
               </g>
-              <g fill="#ffe2a8">
-                <circle class="fairy-dot" cx="62" cy="438" r="2.6"/><circle class="fairy-dot d2" cx="84" cy="412" r="2.2"/><circle class="fairy-dot d3" cx="100" cy="396" r="2.4"/>
-                <circle class="fairy-dot d2" cx="22" cy="396" r="2.3"/><circle class="fairy-dot" cx="56" cy="372" r="2.2"/><circle class="fairy-dot d3" cx="78" cy="348" r="2.5"/>
-                <circle class="fairy-dot d3" cx="398" cy="422" r="2.5"/><circle class="fairy-dot" cx="376" cy="398" r="2.2"/><circle class="fairy-dot d2" cx="360" cy="386" r="2.4"/>
-                <circle class="fairy-dot" cx="436" cy="376" r="2.2"/><circle class="fairy-dot d2" cx="408" cy="358" r="2.4"/><circle class="fairy-dot d3" cx="384" cy="336" r="2.1"/>
-              </g>
-
-              <!-- 复古街灯与柔焦暖光晕 -->
-              <g stroke="#1b2030" stroke-width="4" fill="none">
-                <path d="M128 648 V262 Q128 242 148 242 H164"/>
-                <path d="M338 648 V262 Q338 242 318 242 H302"/>
-              </g>
-              <circle cx="164" cy="248" r="68" fill="url(#lampHalo)"/>
-              <circle cx="302" cy="248" r="68" fill="url(#lampHalo)"/>
-              <circle cx="164" cy="248" r="6" fill="#fffaf0"/>
-              <circle cx="302" cy="248" r="6" fill="#fffaf0"/>
-
-              <!-- 拍照亭后方柔和光晕与暖砖护墙 -->
-              <rect x="130" y="396" width="202" height="254" fill="#2a2d3e"/>
-              <ellipse cx="230" cy="500" rx="168" ry="188" fill="url(#boothAura)"/>
-
-              <!-- 透视雪地石板人行道 + 街角黄色盲道（呼应参考视频 00:01） -->
-              <rect x="0" y="644" width="460" height="236" fill="url(#roadG)"/>
-              <line x1="0" y1="646" x2="460" y2="646" stroke="#d8e3f2" stroke-width="3" opacity="0.48"/>
-              <g stroke="rgba(255,255,255,0.08)" stroke-width="1.2">
-                <line x1="230" y1="646" x2="230" y2="880"/>
-                <line x1="150" y1="646" x2="40" y2="880"/>
-                <line x1="310" y1="646" x2="420" y2="880"/>
-                <line x1="0" y1="696" x2="460" y2="696"/>
-                <line x1="0" y1="756" x2="460" y2="756"/>
-                <line x1="0" y1="826" x2="460" y2="826"/>
-              </g>
-              <polygon points="0,784 460,726 460,742 0,806" fill="#d8b048" opacity="0.34"/>
-              <!-- 薄雪与橱窗倒影 -->
-              <ellipse cx="64" cy="702" rx="66" ry="22" fill="#f2b872" opacity="0.16" filter="url(#softGlow)"/>
-              <ellipse cx="398" cy="702" rx="66" ry="22" fill="#f2b872" opacity="0.16" filter="url(#softGlow)"/>
-              <ellipse cx="110" cy="656" rx="74" ry="8" fill="#eef4fc" opacity="0.32" filter="url(#softGlow)"/>
-              <ellipse cx="358" cy="656" rx="78" ry="8" fill="#eef4fc" opacity="0.32" filter="url(#softGlow)"/>
             </svg>
           </div>
 
-          <!-- 居中独立路边拍照亭（门洞中心精确对准视口 x=50%，走入时直接推帘进亭） -->
+          <!-- 居中极简独立路边拍照亭（门洞中心精确对准视口 x=50%） -->
           <div class="street-layer-booth" id="streetBooth" title="轻触下方按钮进入拍照亭">
             <div class="booth-floor-spill"></div>
             <div class="street-booth-shadow"></div>
@@ -2236,7 +2338,7 @@
               <div class="booth-roof-snow"></div>
               <div class="booth-sign-box">
                 <div class="booth-sign-main">FRAME / 04</div>
-                <div class="booth-sign-sub">24H · SELF PHOTO</div>
+                <div class="booth-sign-sub">SELF PHOTO</div>
               </div>
               <div class="booth-facade-row">
                 <div class="booth-doorway">
@@ -2251,12 +2353,7 @@
                   <div class="door-curtain right"></div>
                 </div>
                 <div class="booth-side-panel">
-                  <div class="side-ready-dot"><i></i>OPEN</div>
-                  <div class="side-swatch-col" aria-hidden="true">
-                    <div class="side-swatch"><span></span><span></span><span></span><span></span></div>
-                    <div class="side-swatch s2"><span></span><span></span><span></span><span></span></div>
-                    <div class="side-swatch s3"><span></span><span></span><span></span><span></span></div>
-                  </div>
+                  <div class="side-ready-dot"><i></i>24H</div>
                   <div class="side-dispenser-mini">
                     <span>PHOTO</span>
                     <div class="slit"></div>
@@ -2304,9 +2401,9 @@
           <section class="screen active" id="screen0">
             <div class="welcome-wrap">
               <div class="welcome-head">
-                <div class="eyebrow" id="welcomeEyebrow">✦ 24H · 街角自助拍照亭</div>
+                <div class="eyebrow" id="welcomeEyebrow">SELF PHOTO BOOTH · 24H</div>
                 <div class="hero-brand">FRAME / 04</div>
-                <div class="hero-sub" id="welcomeSub">推帘走进路边拍照亭 · 选框 · 现拍 · 等照片掉进取片框</div>
+                <div class="hero-sub" id="welcomeSub">推帘入亭 · 轻触开始</div>
               </div>
 
               <!-- 极简未曝光双条胶片艺术展台（无任何示范人像） -->
@@ -2334,7 +2431,7 @@
               </div>
 
               <div class="welcome-actions" id="welcomeActions">
-                <div class="booth-touch-hint">▼ 选择方式 · 推帘进入 ▼</div>
+                <div class="booth-touch-hint">ENTER THE BOOTH</div>
                 <button class="entry-btn solo" id="goSolo">
                   <span class="entry-row">
                     <span class="entry-cn">自己拍</span>
@@ -2356,8 +2453,8 @@
           <!-- ============ SCREEN 1: 第一步 · 选相框 ============ -->
           <section class="screen" id="screen1">
             <div class="step-header">
-              <div class="step-h1" id="step1Title">第一步 · 挑一款相框</div>
-              <div class="step-h2" id="step1Sub">支持 2 / 3 / 4 / 5 / 6 / 9 格，部分自带飘雪与星光动效</div>
+              <div class="step-h1" id="step1Title">挑选相框</div>
+              <div class="step-h2" id="step1Sub">按系列浏览</div>
             </div>
             <div class="series-filter-rail" id="seriesFilterRail"></div>
             <div class="count-filter-rail" id="countFilterRail"></div>
@@ -2365,7 +2462,7 @@
             <div class="bottom-bar">
               <label class="btn-ghost-sm" for="frameImgPicker" style="display:inline-flex;align-items:center;" title="支持直接多选相框 JPG 自动识别纯白槽位">＋ 导入相框</label>
               <input id="frameImgPicker" type="file" accept="image/*" multiple hidden />
-              <button class="btn-next" id="step1Next">选好了 · 下一步 →</button>
+              <button class="btn-next" id="step1Next">确认 · 继续 →</button>
             </div>
           </section>
 
@@ -2459,7 +2556,7 @@
                   <button class="tab-pill" data-tab="motion">相框动效</button>
                   <button class="tab-pill" data-tab="sticker">贴纸 / 改字</button>
                 </div>
-                <button class="btn-print-go" id="step3Next">🖨 开始打印 ✦</button>
+                <button class="btn-print-go" id="step3Next">开始打印</button>
               </div>
 
               <div id="tabFilter"><div class="orb-scroll" id="filterOrbs"></div></div>
@@ -2526,17 +2623,23 @@
           </div>
         </div>
 
+        <!-- 嵌入式电脑屏幕下边框（电源微光灯） -->
+        <div class="monitor-bezel-chin" aria-hidden="true">
+          <span class="chin-mark">TOUCH DISPLAY · 21.5"</span>
+          <span class="chin-led"></span>
+        </div>
+
         <div class="fx-mode" id="fxMode"></div>
       </div>
 
-      <!-- 线下机台底部取片口 -->
+      <!-- 机台下方物理面板（NFC 感应区 + 凹陷金属取片槽 + 机身编号） -->
       <div class="kiosk-hw-bottom">
-        <span class="coin-badge">FREE PLAY</span>
+        <span class="nfc-pad" title="感应区">)))</span>
         <div class="dispenser-slot" id="dispenserSlot">
           <span class="dispenser-txt" id="dispenserTxt">PHOTO DISPENSER</span>
           <div class="dispenser-led"></div>
         </div>
-        <span class="coin-badge">2–9 CUTS</span>
+        <span class="coin-badge">BOOTH 04</span>
       </div>
     </div>
   </div>
@@ -2801,17 +2904,20 @@
       document.getElementById('modeBooth').classList.toggle('active', mode === 'booth');
       document.getElementById('modeBooth').setAttribute('aria-selected', mode === 'booth');
       document.getElementById('welcomeEyebrow').textContent =
-        mode === 'booth' ? '✦ 24H · 街角自助拍照亭' : '❄ WINTER EDITION';
+        mode === 'booth' ? 'SELF PHOTO BOOTH · 24H' : '❄ WINTER EDITION';
       const wSub = document.getElementById('welcomeSub');
       if (wSub) wSub.textContent =
-        mode === 'booth' ? '推帘走进路边拍照亭 · 选框 · 现拍 · 等照片掉进取片框' : '选相框 · 挑照片或现拍 · 加滤镜与飘雪';
+        mode === 'booth' ? '推帘入亭 · 轻触开始' : '轻触开始你的冬日拍贴';
       document.getElementById('step3Next').textContent =
-        mode === 'booth' ? '🖨 开始打印 ✦' : '冲洗出片 ✦';
+        mode === 'booth' ? '开始打印' : '生成成片 ✦';
       const pSub = document.getElementById('printSub');
       if (pSub) pSub.textContent =
         mode === 'booth' ? '请准备好手机，掉落后点击照片即可拿起保存' : '可切到「暗桌实景」或录制 3 秒飘雪动效视频';
       shellEl.classList.toggle('is-street', mode === 'booth' && curStep === 0);
       shellEl.classList.toggle('is-inner', curStep > 0);
+      shellEl.classList.toggle('is-monitor', mode === 'booth' && curStep >= 1 && curStep <= 3);
+      shellEl.classList.toggle('is-pickup', mode === 'booth' && curStep === 4);
+      document.body.classList.toggle('in-room', mode === 'booth' && curStep > 0);
 
       if (mode === 'booth' && !silent) {
         sfxEnabled = true;
@@ -3089,7 +3195,8 @@
       'tx-leave-fwd', 'tx-enter-fwd', 'tx-leave-bwd', 'tx-enter-bwd',
       'tx-leave-zoom', 'tx-enter-rise', 'tx-leave-fadeup', 'tx-enter-studio',
       'tx-leave-print', 'tx-enter-fade',
-      'tx-booth-street-fade', 'tx-booth-push-out', 'tx-booth-cam-in', 'tx-booth-bay-in'
+      'tx-booth-street-fade', 'tx-booth-push-out', 'tx-booth-cam-in', 'tx-booth-bay-in',
+      'tx-monitor-pan-out', 'tx-pickup-pan-in', 'tx-pickup-pan-out', 'tx-monitor-pan-in'
     ];
 
     function clearStreetTimers() {
@@ -3100,15 +3207,17 @@
     function prepareStep(step, withCascade = false) {
       shellEl.classList.toggle('is-inner', step > 0);
       shellEl.classList.toggle('is-street', uiMode === 'booth' && step === 0);
+      shellEl.classList.toggle('is-monitor', uiMode === 'booth' && step >= 1 && step <= 3);
+      shellEl.classList.toggle('is-pickup', uiMode === 'booth' && step === 4);
+      document.body.classList.toggle('in-room', uiMode === 'booth' && step > 0);
       document.getElementById('btnBack').style.visibility = step === 0 ? 'hidden' : 'visible';
-      updateKioskStepper(step);
 
       const labels = [
-        'FRAME/04',
-        sessionMode === 'relay' ? '合拍 · STEP 1 / 3' : 'STEP 1 / 3 · 相框',
-        isGuestMode ? '好友补拍 · 接力' : (sessionMode === 'relay' ? '合拍 · STEP 2 / 3' : 'STEP 2 / 3 · 照片'),
-        'STEP 3 / 3 · 滤镜',
-        uiMode === 'booth' ? 'PICKUP · 取片' : 'PRINTING · 成品',
+        'FRAME / 04',
+        'FRAME / 04',
+        isGuestMode ? '好友接力' : 'FRAME / 04',
+        'FRAME / 04',
+        uiMode === 'booth' ? 'PHOTO PICKUP' : 'FRAME / 04',
       ];
       document.getElementById('stepText').textContent = labels[step];
 
@@ -3124,15 +3233,11 @@
       } else if (step === 1) {
         const eligibleCount = (sessionMode === 'relay' ? FRAMES.filter(f => f.count >= 2) : FRAMES).length;
         document.getElementById('step1Title').textContent =
-          sessionMode === 'relay' ? '第一步 · 挑一款合拍相框' : '第一步 · 挑一款喜欢的相框';
-        document.getElementById('step1Sub').textContent =
-          sessionMode === 'relay'
-            ? `共 ${eligibleCount} 款 · 不限四格，2–9 格均可邀好友接力补拍`
-            : `共 ${eligibleCount} 款 · 支持 1–9 格与动效，精选实图已就绪`;
-        document.getElementById('step1Next').textContent =
-          sessionMode === 'relay' ? '选好了 · 去挑我的位置 →' : '选好了 · 下一步挑照片 →';
+          sessionMode === 'relay' ? '挑选合拍相框' : '挑选相框';
+        document.getElementById('step1Sub').textContent = `共 ${eligibleCount} 款`;
+        document.getElementById('step1Next').textContent = '确认 · 继续 →';
+        countFilter = 0;
         buildSeriesFilters();
-        buildCountFilters();
         buildFrameGrid(withCascade);
       } else if (step === 2) {
         configureStep2Chrome();
@@ -3242,14 +3347,19 @@
         triggerFx('fxFlash', 'run', 380);
         if (uiMode === 'booth') playShutter();
       } else if (prevStep === 3 && nextStep === 4) {
-        leaveCls = 'tx-leave-print';
-        enterCls = uiMode === 'booth' ? 'tx-booth-bay-in' : 'tx-enter-fade';
-        duration = 480;
+        leaveCls = uiMode === 'booth' ? 'tx-monitor-pan-out' : 'tx-leave-print';
+        enterCls = uiMode === 'booth' ? 'tx-pickup-pan-in' : 'tx-enter-fade';
+        duration = uiMode === 'booth' ? 580 : 480;
         if (uiMode === 'mini') triggerFx('fxDevelop', 'run', 500);
+      } else if (prevStep === 4 && nextStep === 3 && uiMode === 'booth') {
+        leaveCls = 'tx-pickup-pan-out';
+        enterCls = 'tx-monitor-pan-in';
+        duration = 500;
       } else if (nextStep < prevStep) {
-        leaveCls = 'tx-leave-bwd';
-        enterCls = 'tx-enter-bwd';
-        duration = 380;
+        leaveCls = uiMode === 'booth' ? 'tx-booth-push-out' : 'tx-leave-bwd';
+        enterCls = uiMode === 'booth' ? 'tx-booth-cam-in' : 'tx-enter-bwd';
+        duration = 400;
+        if (uiMode === 'booth') triggerFx('fxShutter', 'run', 340);
         if (nextStep === 1) cascade = true;
       }
 
@@ -3285,16 +3395,16 @@
         pill.style.display = 'flex';
         invite.style.display = 'flex';
         swLink.style.display = 'none';
-        document.getElementById('step2Title').textContent = '第二步 · 选你照片的位置';
-        document.getElementById('step2Sub').textContent = '点任意格子放你的照片，未填的任意格数留给好友';
+        document.getElementById('step2Title').textContent = '选择你的位置';
+        document.getElementById('step2Sub').textContent = '点任意格子放入照片，其余留给好友';
         albumSub.textContent = '选几张就占几格';
       } else {
         guest.style.display = 'none';
         pill.style.display = 'none';
         invite.style.display = 'none';
         swLink.style.display = 'inline-block';
-        document.getElementById('step2Title').textContent = '第二步 · 放入照片或现场拍';
-        document.getElementById('step2Sub').textContent = '点任意格子放入你的照片，或开启摄像头倒计时自拍';
+        document.getElementById('step2Title').textContent = '准备拍摄';
+        document.getElementById('step2Sub').textContent = '点格子放入照片，或直接打开镜头拍摄';
         albumSub.textContent = '支持 1–9 张合照';
       }
       updateStep2Footer();
@@ -3313,11 +3423,11 @@
       }
 
       if (isGuestMode) {
-        nextBtn.textContent = userFilled > 0 ? '补拍完成 · 合成成片 →' : '先预览当前效果 →';
+        nextBtn.textContent = userFilled > 0 ? '补拍完成 · 继续 →' : '继续 →';
       } else if (sessionMode === 'relay') {
-        nextBtn.textContent = totalFilled > 0 ? '预览并选滤镜 →' : '预览空相框 →';
+        nextBtn.textContent = '继续 →';
       } else {
-        nextBtn.textContent = totalFilled > 0 ? '下一步 · 选滤镜与动效 →' : '先选滤镜与动效 →';
+        nextBtn.textContent = '继续 →';
       }
     }
 
@@ -3335,9 +3445,8 @@
         if (f.series && f.series !== '本地导入' && !named.includes(f.series)) named.push(f.series);
       }
       const tabs = [{ id:'all', label:`全部 ${eligible.length}` }];
-      if (repoCount > 0) tabs.push({ id:'repo', label:`✦ 精选实图 ${repoCount}` });
       named.forEach(s => tabs.push({ id:s, label:`${s} ${eligible.filter(f => f.series === s).length}` }));
-      tabs.push({ id:'builtin', label:`内置极简 ${builtinCount}` });
+      tabs.push({ id:'builtin', label:`极简内置 ${builtinCount}` });
       if (localCount > 0) tabs.push({ id:'local', label:`本地导入 ${localCount}` });
       if (!tabs.some(t => t.id === seriesFilter)) seriesFilter = 'all';
 
@@ -4544,16 +4653,12 @@
     function pickUpPrintedPhoto(force = false) {
       if (uiMode !== 'booth' || printPicked) return;
       const bay = document.getElementById('pickupBay');
-      const wrap = document.getElementById('ejectWrap');
       const status = document.getElementById('printStatus');
-      if (!bay || !wrap) return;
+      if (!bay) return;
       if (!force && !bay.classList.contains('phase-rest')) return;
       if (force) clearPrintTimers();
       printPicked = true;
       bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest');
-      const chuteH = wrap.clientHeight || 340;
-      const estH = Math.min(330, chuteH - 16);
-      wrap.style.setProperty('--pick-y', Math.max(4, Math.round((chuteH - estH) / 2) - 4) + 'px');
       bay.classList.add('phase-picked');
       status.textContent = '已取出照片 · 可直接保存 ✦';
       playTap();
@@ -4760,7 +4865,7 @@
       slotCache.clear();
       invalidateRelayLink();
       configureStep2Chrome();
-      document.getElementById('stepText').textContent = '合拍 · STEP 2 / 3';
+      document.getElementById('stepText').textContent = '好友接力';
       renderSlotsGrid();
       showToast('已切换为自由选位，点任意格放入你的照片');
     };
@@ -4887,7 +4992,8 @@
         initSlotsForCurrentMode();
       } else {
         shellEl.classList.remove('is-street');
-        shellEl.classList.add('is-inner');
+        shellEl.classList.add('is-inner', 'is-monitor');
+        document.body.classList.add('in-room');
       }
       renderBoothTimer();
       requestAnimationFrame(tick);
