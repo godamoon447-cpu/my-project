@@ -129,6 +129,7 @@ window.BOOTH_SCENES = {
       flex: 1;
       min-height: 0;
       width: 396px;
+      max-width: calc(100vw - 16px);
       max-height: 820px;
       background: var(--bg);
       border-radius: 44px;
@@ -2308,7 +2309,7 @@ window.BOOTH_SCENES = {
     }
 
     /* 移动端满屏适配 */
-    @media (max-width: 500px) {
+    @media (max-width: 520px) {
       .stage-root { padding: 6px; gap: 6px; }
       .device-shell,
       body[data-ui="booth"] .device-shell,
