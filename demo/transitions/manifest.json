@@ -8,6 +8,15 @@
     "reverseClips": 0,
     "total": 36
   },
+  "alignment": {
+    "kf4_dispenser": {
+      "slitY": 0.433,
+      "trayBottomY": 0.692,
+      "lipTopY": 0.642,
+      "trayLeft": 0.16,
+      "trayRight": 0.16
+    }
+  },
   "keyframes": [
     {
       "filename": "kf0_street.jpg",
