@@ -2946,8 +2946,8 @@
       overflow: hidden;
     }
     body[data-ui="booth"] .device-shell.is-pickup .print-eject-wrap canvas {
-      max-width: 58%;
-      max-height: 136px;
+      max-width: 78%;
+      max-height: 162px;
       border-radius: 3px;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.44);
     }
@@ -2969,7 +2969,7 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
     }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-tap-pill {
-      bottom: calc(var(--flow-lip-h, 30px) + 8px);
+      bottom: 4px;
       background: rgba(14, 16, 22, 0.90);
       border: 1.5px solid rgba(255, 246, 228, 0.92);
       color: #fffaf0;
@@ -3550,7 +3550,7 @@
 
   <script>
     const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-    const DEMO_BASE = './demo';
+    const DEMO_BASE = (typeof location !== 'undefined' && /\/v[23]\//.test(location.pathname)) ? '../demo' : './demo';
     const ASSETS = window.WINTER_ASSETS || {};
     let nextImgUid = 1;
 
@@ -3589,7 +3589,7 @@
     const _inlineRepoSrc = new Map((Array.isArray(window.REPO_FRAMES) ? window.REPO_FRAMES : []).map(x => [x.id, x.src]));
     REPO_FRAMES_META.forEach(rf => {
       rf._isRepo = true;
-      rf.src = _inlineRepoSrc.get(rf.id) || `./demo/frames/${rf.id}.jpg?v=55`;
+      rf.src = _inlineRepoSrc.get(rf.id) || `${DEMO_BASE}/frames/${rf.id}.jpg?v=55`;
     });
 
     // 23 款内置原创单字英文代号相框（同样按色彩鲜艳度 → 暖调 → 极简黑白排序）
@@ -4074,9 +4074,9 @@
 
     // 非阻塞加载背景、胡桃木咖啡桌与当前选中相框底图（54 款相框列表已在启动时同步就绪，无需排队解码 31 张大图！）
     async function loadBackgroundAssets() {
-      const wBg = ASSETS.welcomeBg || (location.protocol !== 'file:' ? './demo/frames/welcome_bg.jpg?v=54' : '');
-      const sBg = ASSETS.studioBg || (location.protocol !== 'file:' ? './demo/frames/studio_bg.jpg?v=54' : '');
-      const tBg = ASSETS.tableBg || (location.protocol !== 'file:' ? './demo/frames/table_bg.jpg?v=54' : '');
+      const wBg = ASSETS.welcomeBg || (location.protocol !== 'file:' ? `${DEMO_BASE}/frames/welcome_bg.jpg?v=54` : '');
+      const sBg = ASSETS.studioBg || (location.protocol !== 'file:' ? `${DEMO_BASE}/frames/studio_bg.jpg?v=54` : '');
+      const tBg = ASSETS.tableBg || (location.protocol !== 'file:' ? `${DEMO_BASE}/frames/table_bg.jpg?v=54` : '');
       if (wBg) document.getElementById('bgWelcome').style.backgroundImage = `url("${wBg}")`;
       if (sBg) document.getElementById('bgStudio').style.backgroundImage = `url("${sBg}")`;
       const scenes = window.BOOTH_SCENES || {};
@@ -4349,11 +4349,11 @@
     }
 
     const povDispenserAnchors = {
-      slitY: 0.422,
-      trayBottomY: 0.558,
-      lipTopY: 0.542,
-      trayLeft: 0.335,
-      trayRight: 0.335,
+      slitY: 0.415,
+      trayBottomY: 0.625,
+      lipTopY: 0.585,
+      trayLeft: 0.22,
+      trayRight: 0.22,
     };
 
     function syncBoothFlowBackdropUrls() {

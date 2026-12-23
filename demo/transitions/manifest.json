@@ -224,5 +224,14 @@
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
     }
+  },
+  "alignment": {
+    "kf4_dispenser": {
+      "slitY": 0.415,
+      "trayBottomY": 0.625,
+      "lipTopY": 0.585,
+      "trayLeft": 0.22,
+      "trayRight": 0.22
+    }
   }
 }
