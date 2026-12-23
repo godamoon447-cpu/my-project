@@ -3833,6 +3833,62 @@ window.BOOTH_SCENES = {
       });
     }
 
+    let povManifestVer = 'v1';
+    let povPreloadQueue = [];
+    let povPreloadingActive = false;
+
+    function ensurePovVideoLoaded(clip) {
+      if (!clip || !povAvailableFiles.has(clip)) return null;
+      const v = povVideoPool.get(clip);
+      if (!v) return null;
+      if (!v.dataset.loadedSrc) {
+        // 不设 v.poster 避免浏览器对同一张关键帧发起重复下载（底层 #povKfFrom 已零闪烁承接首帧）
+        const srcUrl = `${DEMO_BASE}/transitions/${clip}?t=${povManifestVer}`;
+        v.dataset.loadedSrc = srcUrl;
+        v.preload = 'auto';
+        v.src = srcUrl;
+        try { v.load(); } catch (_e) {}
+      }
+      return v;
+    }
+
+    function prioritizePovClip(clip) {
+      if (!clip || !povAvailableFiles.has(clip)) return;
+      const v = povVideoPool.get(clip);
+      if (!v || v.dataset.loadedSrc) return;
+      povPreloadQueue = povPreloadQueue.filter(c => c !== clip);
+      povPreloadQueue.unshift(clip);
+      if (!povPreloadingActive) pumpPovPreloadQueue();
+    }
+
+    function pumpPovPreloadQueue() {
+      if (povPreloadingActive) return;
+      while (povPreloadQueue.length) {
+        const nextClip = povPreloadQueue.shift();
+        const v = povVideoPool.get(nextClip);
+        if (!v || v.dataset.loadedSrc || !povAvailableFiles.has(nextClip)) continue;
+        povPreloadingActive = true;
+        let advanced = false;
+        let timer = null;
+        const advance = () => {
+          if (advanced) return;
+          advanced = true;
+          if (timer) clearTimeout(timer);
+          v.removeEventListener('canplaythrough', advance);
+          v.removeEventListener('loadeddata', advance);
+          v.removeEventListener('error', advance);
+          povPreloadingActive = false;
+          setTimeout(pumpPovPreloadQueue, 40);
+        };
+        v.addEventListener('canplaythrough', advance, { once: true });
+        v.addEventListener('loadeddata', advance, { once: true });
+        v.addEventListener('error', advance, { once: true });
+        timer = setTimeout(advance, 5500);
+        ensurePovVideoLoaded(nextClip);
+        return;
+      }
+    }
+
     function initPovTransitions() {
       document.querySelectorAll('#povVideoPool .pov-video').forEach(v => {
         const clip = v.dataset.clip;
@@ -3840,6 +3896,7 @@ window.BOOTH_SCENES = {
           v.muted = true;
           v.defaultMuted = true;
           v.playsInline = true;
+          v.preload = 'none';
           v.setAttribute('playsinline', '');
           v.setAttribute('webkit-playsinline', '');
           povVideoPool.set(clip, v);
@@ -3854,18 +3911,23 @@ window.BOOTH_SCENES = {
 
       const wireFromManifest = (manifestData) => {
         collectTransitionFilenames(manifestData, povAvailableFiles);
-        const ver = (manifestData && (manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
+        povManifestVer = (manifestData && (manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
           ? encodeURIComponent(String(manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
           : 'v1';
 
+        // 1. 仅先注册 URL 映射，不一次性并发 4 张大图；立即加载 kf0_street（首屏 & 塑封打卡底图）
         ['kf0_street', 'kf1_monitor', 'kf2_camera', 'kf4_dispenser'].forEach(kf => {
           const fname = `${kf}.jpg`;
           if (!povKeyframeUrls[kf] && povAvailableFiles.has(fname)) {
-            registerPovKeyframe(kf, `${DEMO_BASE}/transitions/${fname}?t=${ver}`);
+            povKeyframeUrls[kf] = `${DEMO_BASE}/transitions/${fname}?t=${povManifestVer}`;
           }
         });
+        if (povKeyframeUrls.kf0_street && !povKeyframeImages.kf0_street) {
+          registerPovKeyframe('kf0_street', povKeyframeUrls.kf0_street);
+        }
 
-        const loadOrder = [
+        // 2. 独占带宽优先预热 t01_enter.mp4，就绪后再串行排队 t12 → t23 → t34 → 逆向视频
+        const orderedClips = [
           't01_enter.mp4',
           't12_camera.mp4',
           't23_screen.mp4',
@@ -3873,24 +3935,45 @@ window.BOOTH_SCENES = {
           't10_exit.mp4',
           't21_monitor.mp4',
           't43_monitor.mp4',
-        ];
-        let stagger = 0;
-        loadOrder.forEach((clip) => {
-          if (!povAvailableFiles.has(clip)) return;
-          const v = povVideoPool.get(clip);
-          if (!v || v.dataset.loadedSrc) return;
-          const delay = stagger;
-          stagger += 160;
-          setTimeout(() => {
-            const posterKf = POV_CLIP_POSTER[clip];
-            const posterUrl = posterKf ? getPovKeyframeUrl(posterKf) : '';
-            if (posterUrl) v.poster = posterUrl;
-            const srcUrl = `${DEMO_BASE}/transitions/${clip}?t=${ver}`;
-            v.dataset.loadedSrc = srcUrl;
-            v.src = srcUrl;
-            try { v.load(); } catch (_e) {}
-          }, delay);
-        });
+        ].filter(c => povAvailableFiles.has(c));
+
+        const startSequentialRest = () => {
+          // 其余 3 张轻量 720p 关键帧在 t01_enter 就绪后再加载，避免抢占首段 MP4 带宽
+          ['kf1_monitor', 'kf2_camera', 'kf4_dispenser'].forEach((kf, i) => {
+            if (povKeyframeUrls[kf] && !povKeyframeImages[kf]) {
+              setTimeout(() => registerPovKeyframe(kf, povKeyframeUrls[kf]), i * 180);
+            }
+          });
+          povPreloadQueue = orderedClips.slice(1);
+          pumpPovPreloadQueue();
+        };
+
+        if (orderedClips.length > 0 && orderedClips[0] === 't01_enter.mp4') {
+          const firstVid = povVideoPool.get('t01_enter.mp4');
+          let startedRest = false;
+          let firstTimer = null;
+          const onFirstReady = () => {
+            if (startedRest) return;
+            startedRest = true;
+            if (firstTimer) clearTimeout(firstTimer);
+            if (firstVid) {
+              firstVid.removeEventListener('canplaythrough', onFirstReady);
+              firstVid.removeEventListener('loadeddata', onFirstReady);
+              firstVid.removeEventListener('error', onFirstReady);
+            }
+            startSequentialRest();
+          };
+          if (firstVid) {
+            firstVid.addEventListener('canplaythrough', onFirstReady, { once: true });
+            firstVid.addEventListener('loadeddata', onFirstReady, { once: true });
+            firstVid.addEventListener('error', onFirstReady, { once: true });
+          }
+          firstTimer = setTimeout(onFirstReady, 6000);
+          ensurePovVideoLoaded('t01_enter.mp4');
+        } else {
+          povPreloadQueue = orderedClips.slice();
+          startSequentialRest();
+        }
       };
 
       if (window.POV_MANIFEST) {
@@ -4007,7 +4090,7 @@ window.BOOTH_SCENES = {
       const candidates = [spec.clip, spec.altClip].filter(Boolean);
       for (const name of candidates) {
         if (!povAvailableFiles.has(name)) continue;
-        const v = povVideoPool.get(name);
+        const v = ensurePovVideoLoaded(name);
         if (v && v.dataset.loadedSrc && !v.error) return v;
       }
       return null;
@@ -4289,6 +4372,7 @@ window.BOOTH_SCENES = {
       if (step === 0) {
         boothSecondsLeft = 180;
         renderBoothTimer();
+        prioritizePovClip('t01_enter.mp4');
       } else if (step === 1) {
         const eligibleCount = (sessionMode === 'relay' ? FRAMES.filter(f => f.count >= 2) : FRAMES).length;
         document.getElementById('step1Title').textContent =
@@ -4298,16 +4382,19 @@ window.BOOTH_SCENES = {
         countFilter = 0;
         buildSeriesFilters();
         buildFrameGrid(withCascade);
+        prioritizePovClip('t12_camera.mp4');
       } else if (step === 2) {
         ensureFrameImg(curFrame);
         configureStep2Chrome();
         renderSlotsGrid();
+        prioritizePovClip('t23_screen.mp4');
       } else if (step === 3) {
         ensureFrameImg(curFrame);
         slotCache.clear();
         buildQuickFrameRail();
         syncStudioControls();
         updateCropBar();
+        prioritizePovClip('t34_dispenser.mp4');
       } else if (step === 4) {
         if (opts.deferPrintEject) {
           // 预置取片舱初始状态，待 3→4 POV 镜头落稳后立刻出片掉落

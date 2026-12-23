@@ -1,7 +1,7 @@
 {
     "project":  "FRAME04_POV",
-    "version":  "2026-12-23T15:12Z",
-    "generatedAt":  "2026-12-23T07:12:42Z",
+    "version":  "2026-12-23T15:23Z-web720",
+    "generatedAt":  "2026-12-23T07:22:15Z",
     "creditsUsed":  {
                         "keyframes":  0,
                         "videos":  36,
@@ -12,34 +12,34 @@
                       {
                           "filename":  "kf0_street.jpg",
                           "type":  "image/jpeg",
-                          "width":  1530,
-                          "height":  2720,
-                          "bytes":  2409097,
-                          "source":  "flow-nano-banana-3-0cr"
+                          "width":  720,
+                          "height":  1280,
+                          "bytes":  105996,
+                          "source":  "flow-nano-banana-3-0cr-720p-web"
                       },
                       {
                           "filename":  "kf1_monitor.jpg",
                           "type":  "image/jpeg",
-                          "width":  1530,
-                          "height":  2720,
-                          "bytes":  2408401,
-                          "source":  "flow-nano-banana-3-0cr"
+                          "width":  720,
+                          "height":  1280,
+                          "bytes":  85270,
+                          "source":  "flow-nano-banana-3-0cr-720p-web"
                       },
                       {
                           "filename":  "kf2_camera.jpg",
                           "type":  "image/jpeg",
-                          "width":  1530,
-                          "height":  2720,
-                          "bytes":  2469788,
-                          "source":  "flow-nano-banana-3-0cr"
+                          "width":  720,
+                          "height":  1280,
+                          "bytes":  102611,
+                          "source":  "flow-nano-banana-3-0cr-720p-web"
                       },
                       {
                           "filename":  "kf4_dispenser.jpg",
                           "type":  "image/jpeg",
-                          "width":  1530,
-                          "height":  2720,
-                          "bytes":  2457838,
-                          "source":  "flow-nano-banana-3-0cr"
+                          "width":  720,
+                          "height":  1280,
+                          "bytes":  100374,
+                          "source":  "flow-nano-banana-3-0cr-720p-web"
                       }
                   ],
     "videos":  [
@@ -118,34 +118,34 @@
                   "kf0_street.jpg":  {
                                          "filename":  "kf0_street.jpg",
                                          "type":  "image/jpeg",
-                                         "width":  1530,
-                                         "height":  2720,
-                                         "bytes":  2409097,
-                                         "source":  "flow-nano-banana-3-0cr"
+                                         "width":  720,
+                                         "height":  1280,
+                                         "bytes":  105996,
+                                         "source":  "flow-nano-banana-3-0cr-720p-web"
                                      },
                   "kf1_monitor.jpg":  {
                                           "filename":  "kf1_monitor.jpg",
                                           "type":  "image/jpeg",
-                                          "width":  1530,
-                                          "height":  2720,
-                                          "bytes":  2408401,
-                                          "source":  "flow-nano-banana-3-0cr"
+                                          "width":  720,
+                                          "height":  1280,
+                                          "bytes":  85270,
+                                          "source":  "flow-nano-banana-3-0cr-720p-web"
                                       },
                   "kf2_camera.jpg":  {
                                          "filename":  "kf2_camera.jpg",
                                          "type":  "image/jpeg",
-                                         "width":  1530,
-                                         "height":  2720,
-                                         "bytes":  2469788,
-                                         "source":  "flow-nano-banana-3-0cr"
+                                         "width":  720,
+                                         "height":  1280,
+                                         "bytes":  102611,
+                                         "source":  "flow-nano-banana-3-0cr-720p-web"
                                      },
                   "kf4_dispenser.jpg":  {
                                             "filename":  "kf4_dispenser.jpg",
                                             "type":  "image/jpeg",
-                                            "width":  1530,
-                                            "height":  2720,
-                                            "bytes":  2457838,
-                                            "source":  "flow-nano-banana-3-0cr"
+                                            "width":  720,
+                                            "height":  1280,
+                                            "bytes":  100374,
+                                            "source":  "flow-nano-banana-3-0cr-720p-web"
                                         },
                   "t01_enter.mp4":  {
                                         "filename":  "t01_enter.mp4",
