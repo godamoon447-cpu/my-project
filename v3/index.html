@@ -2920,16 +2920,18 @@
     }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-bay {
       position: absolute;
-      left: var(--flow-bay-left, 16%);
-      right: var(--flow-bay-right, 16%);
+      left: var(--flow-bay-left, 31%);
+      width: var(--flow-bay-w, 38%);
+      right: auto;
       top: var(--flow-bay-top, 148px);
-      height: var(--flow-bay-h, 210px);
+      height: var(--flow-bay-h, 140px);
       padding: 0;
       margin: 0;
       border: none;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
+      overflow: visible;
       transition: background 0.35s ease, border-radius 0.35s ease;
     }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-head,
@@ -2946,30 +2948,30 @@
       overflow: hidden;
     }
     body[data-ui="booth"] .device-shell.is-pickup .print-eject-wrap canvas {
-      max-width: 78%;
-      max-height: 162px;
-      border-radius: 3px;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.44);
+      max-width: 72%;
+      max-height: calc(var(--flow-bay-h, 140px) - 18px);
+      border-radius: 2px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
     }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-tray-lip {
       left: 0;
       right: 0;
       bottom: 0;
-      height: var(--flow-lip-h, 30px);
-      border-radius: 4px 4px 8px 8px;
-      background: linear-gradient(180deg, rgba(255, 248, 236, 0.44) 0%, rgba(214, 198, 176, 0.56) 30%, rgba(146, 130, 112, 0.72) 100%);
-      border-top: 1.5px solid rgba(255, 248, 236, 0.78);
+      height: var(--flow-lip-h, 16px);
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(180deg, rgba(255, 250, 242, 0.08) 0%, rgba(120, 108, 96, 0.24) 100%);
+      border-top: 1px solid rgba(255, 250, 242, 0.36);
       border-left: none;
       border-right: none;
-      box-shadow: 0 -4px 12px rgba(24, 18, 12, 0.28);
-      padding-bottom: 4px;
+      box-shadow: none;
+      padding-bottom: 1px;
     }
     body[data-ui="booth"] .device-shell.is-pickup .tray-lip-txt {
-      color: rgba(250, 248, 244, 0.88);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      display: none;
     }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-tap-pill {
-      bottom: 4px;
+      top: calc(100% + 14px);
+      bottom: auto;
       background: rgba(14, 16, 22, 0.90);
       border: 1.5px solid rgba(255, 246, 228, 0.92);
       color: #fffaf0;
@@ -4349,11 +4351,11 @@
     }
 
     const povDispenserAnchors = {
-      slitY: 0.415,
-      trayBottomY: 0.625,
-      lipTopY: 0.585,
-      trayLeft: 0.22,
-      trayRight: 0.22,
+      slitY: 0.422,
+      trayBottomY: 0.558,
+      lipTopY: 0.542,
+      trayLeft: 0.318,
+      trayRight: 0.318,
     };
 
     function syncBoothFlowBackdropUrls() {
@@ -4400,21 +4402,26 @@
       const sRect = shellEl.getBoundingClientRect();
       const wRect = well.getBoundingClientRect();
       if (!sRect.width || !sRect.height || !wRect.height) return;
-      // 720x1280 9:16 实景图按 cover 居中铺满 deviceShell，计算真实出纸缝与取片盘像素坐标
+      // 720x1280 9:16 实景图按 cover 居中铺满 deviceShell，精确换算金属内槽的像素矩形
       const scale = Math.max(sRect.width / 720, sRect.height / 1280);
+      const imgW = 720 * scale;
       const imgH = 1280 * scale;
-      const imgTop = (sRect.height - imgH) / 2;
-      const slitY = imgTop + imgH * povDispenserAnchors.slitY;
-      const trayBottomY = imgTop + imgH * povDispenserAnchors.trayBottomY;
-      const lipH = Math.max(22, Math.min(44, Math.round(imgH * (povDispenserAnchors.trayBottomY - povDispenserAnchors.lipTopY))));
-      const wellOffsetY = wRect.top - sRect.top;
-      const bayTop = Math.max(66, Math.round(slitY - wellOffsetY));
-      const bayH = Math.max(150, Math.round(trayBottomY - slitY));
+      const imgLeft = sRect.left + (sRect.width - imgW) / 2;
+      const imgTop = sRect.top + (sRect.height - imgH) / 2;
+      const slitPxY = imgTop + imgH * povDispenserAnchors.slitY;
+      const trayBottomPxY = imgTop + imgH * povDispenserAnchors.trayBottomY;
+      const boxLeftPx = imgLeft + imgW * povDispenserAnchors.trayLeft;
+      const boxRightPx = imgLeft + imgW * (1 - povDispenserAnchors.trayRight);
+      const bayLeft = Math.round(boxLeftPx - wRect.left);
+      const bayW = Math.max(96, Math.round(boxRightPx - boxLeftPx));
+      const bayTop = Math.round(slitPxY - wRect.top);
+      const bayH = Math.max(88, Math.round(trayBottomPxY - slitPxY));
+      const lipH = Math.max(10, Math.min(22, Math.round(imgH * (povDispenserAnchors.trayBottomY - povDispenserAnchors.lipTopY))));
+      bay.style.setProperty('--flow-bay-left', `${bayLeft}px`);
+      bay.style.setProperty('--flow-bay-w', `${bayW}px`);
       bay.style.setProperty('--flow-bay-top', `${bayTop}px`);
       bay.style.setProperty('--flow-bay-h', `${bayH}px`);
       bay.style.setProperty('--flow-lip-h', `${lipH}px`);
-      bay.style.setProperty('--flow-bay-left', `${Math.round(povDispenserAnchors.trayLeft * 100)}%`);
-      bay.style.setProperty('--flow-bay-right', `${Math.round(povDispenserAnchors.trayRight * 100)}%`);
     }
 
     function applyManifestAlignment(manifestData) {
