@@ -7,14 +7,9 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>FRAME/04 · 街角自助拍照亭（街景机台 / 冬日小程序）</title>
-  <script>// 可选的 AI 实景图覆盖层（留空时自动渲染内置多层 3D 视差冬日街景与拍照亭内部）
-// 将 streetBg / interiorBg 替换为 data:image/jpeg;base64,... 即可无缝升级为实拍/AI 摄影底图
-window.BOOTH_SCENES = {
-  streetBg: "",
-  interiorBg: ""
-};
-
-</script>
+  <script src="./demo/winter-assets.js"></script>
+  <script src="./demo/booth-scenes.js"></script>
+  <script src="./demo/repo-frames.js"></script>
   <style>
     :root {
       --bg: #0c101a;
@@ -57,8 +52,8 @@ window.BOOTH_SCENES = {
     }
     body[data-ui="booth"].in-room {
       background:
-        radial-gradient(ellipse 68% 72% at 50% 42%, rgba(232, 232, 235, 0.22) 0%, rgba(120, 122, 128, 0.08) 46%, rgba(14, 15, 19, 0.92) 86%),
-        repeating-linear-gradient(90deg, #1b1d22 0px, #262930 28px, #16181d 56px);
+        radial-gradient(ellipse 68% 72% at 50% 42%, rgba(246, 234, 214, 0.18) 0%, rgba(146, 128, 108, 0.08) 46%, rgba(18, 15, 13, 0.94) 86%),
+        repeating-linear-gradient(90deg, #211c19 0px, #2f2823 28px, #191513 56px);
     }
 
     .stage-root {
@@ -1102,28 +1097,28 @@ window.BOOTH_SCENES = {
       will-change: transform, opacity, filter;
       pointer-events: none;
     }
-    /* 四张关键帧的零延迟建筑级程序化底色（JPG 就绪前亦绝不黑屏闪烁） */
+    /* 四张关键帧的零延迟奶油木纹精品机台底色（JPG 就绪前亦绝不黑屏或冷灰闪烁） */
     .pov-kf-layer[data-kf="kf0_street"] {
-      background-color: #12151d;
+      background-color: #161419;
       background-image:
-        radial-gradient(ellipse 46% 36% at 50% 45%, rgba(245, 238, 226, 0.22) 0%, rgba(44, 48, 58, 0.38) 52%, transparent 78%),
-        linear-gradient(180deg, #10131a 0%, #1c202a 48%, #252934 68%, #101217 100%);
+        radial-gradient(ellipse 48% 38% at 50% 46%, rgba(252, 240, 218, 0.24) 0%, rgba(110, 96, 82, 0.34) 52%, transparent 78%),
+        linear-gradient(180deg, #131620 0%, #22232c 48%, #2e2928 68%, #151316 100%);
     }
     .pov-kf-layer[data-kf="kf1_monitor"] {
-      background-color: #14161b;
+      background-color: #201c18;
       background-image:
-        radial-gradient(ellipse 68% 54% at 50% 48%, #0d0f13 0%, #12141a 56%, #b8b7b3 58%, #d7d6d2 78%, #959490 100%);
+        radial-gradient(ellipse 68% 54% at 50% 48%, #111114 0%, #16161a 56%, #dfd3c0 58%, #efe5d5 78%, #b9a48a 100%);
     }
     .pov-kf-layer[data-kf="kf2_camera"] {
-      background-color: #c8c7c3;
+      background-color: #e6dac8;
       background-image:
-        radial-gradient(circle at 50% 44%, #090c14 0%, #1b273a 9%, #fffdf8 13%, #fff6e6 21%, rgba(255,248,236,0.35) 32%, transparent 48%),
-        linear-gradient(180deg, #bdbcb8 0%, #dfdedb 46%, #c6c5c1 100%);
+        radial-gradient(circle at 50% 44%, #0c0d12 0%, #242126 9%, #fffef9 13%, #fff4df 22%, rgba(255,244,224,0.38) 34%, transparent 50%),
+        linear-gradient(180deg, #dccdb8 0%, #efe6d8 48%, #d7c7b0 100%);
     }
     .pov-kf-layer[data-kf="kf4_dispenser"] {
-      background-color: #cfceca;
+      background-color: #e2d6c3;
       background-image:
-        linear-gradient(180deg, #dad9d5 0%, #c8c6c1 38%, #131315 41%, #232220 46%, #d5d3ce 50%, #bcbab5 84%, #9e9c97 100%);
+        linear-gradient(180deg, #ede4d5 0%, #dfd1bc 39%, #191614 42%, #2b2622 46%, #e7dccb 50%, #d2c2aa 84%, #b4a189 100%);
     }
     .pov-kf-layer.from { z-index: 1; opacity: 1; }
     .pov-kf-layer.to   { z-index: 2; opacity: 0; }
@@ -2554,19 +2549,501 @@ window.BOOTH_SCENES = {
       border: 1px solid rgba(20,21,24,0.20); box-shadow: none;
     }
 
+    /* ==================== 全流程 Google Flow 摄影实景舞台（Step 0–4 无缝匹配 POV 视频） ==================== */
+    .booth-flow-bg {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+      background: #0d0f14;
+      --px: 0px;
+      --py: 0px;
+    }
+    body[data-ui="booth"] .booth-flow-bg { display: block; }
+    .flow-scene-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.24s ease, filter 0.32s ease;
+      will-change: opacity, transform;
+    }
+    .flow-scene-layer.active { opacity: 1; }
+    .flow-scene-layer[data-kf="kf0_street"] {
+      background-color: #15141a;
+      background-image: linear-gradient(180deg, #131620 0%, #22232c 48%, #2e2928 68%, #151316 100%);
+      transform: translate3d(calc(var(--px, 0px) * -0.35), calc(var(--py, 0px) * -0.25), 0) scale(1.025);
+    }
+    .flow-scene-layer[data-kf="kf1_monitor"] {
+      background-color: #26211c;
+      background-image: linear-gradient(180deg, #d8cab6 0%, #bfa98e 48%, #6a5b4c 100%);
+    }
+    .flow-scene-layer[data-kf="kf2_camera"] {
+      background-color: #d8cab6;
+      background-image: radial-gradient(circle at 50% 42%, #fff9ed 0%, #cbb9a0 28%, #5e5043 80%);
+    }
+    .flow-scene-layer[data-kf="kf4_dispenser"] {
+      background-color: #d5c6b2;
+      background-image: linear-gradient(180deg, #dfd2be 0%, #c6b49c 44%, #d8cbb8 62%, #8e7c67 100%);
+    }
+    body[data-ui="booth"] .device-shell.is-camera.cam-live #flowScene2 {
+      filter: brightness(1.14) contrast(1.03);
+    }
+    .flow-scene-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: background 0.35s ease;
+    }
+    /* Step 0：仅顶部天空微压暗 & 底部干净水泥路面柔和压暗，中间 21%–78% 拍照亭与门帘 100% 原图无遮挡 */
+    body[data-ui="booth"] .device-shell.is-street .flow-scene-scrim {
+      background:
+        linear-gradient(180deg, rgba(8, 10, 16, 0.56) 0%, rgba(8, 10, 16, 0.14) 17%, rgba(8, 10, 16, 0) 24%, rgba(8, 10, 16, 0) 74%, rgba(8, 10, 15, 0.72) 86%, rgba(7, 9, 14, 0.94) 100%);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .flow-scene-scrim {
+      background:
+        linear-gradient(180deg, rgba(9, 10, 14, 0.48) 0%, rgba(9, 10, 14, 0.12) 22%, rgba(9, 10, 14, 0.18) 82%, rgba(9, 10, 14, 0.54) 100%);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .flow-scene-scrim {
+      background:
+        linear-gradient(180deg, rgba(10, 11, 15, 0.72) 0%, rgba(10, 11, 15, 0.42) 32%, rgba(10, 11, 15, 0.0) 41%, rgba(10, 11, 15, 0.0) 71%, rgba(10, 11, 15, 0.64) 80%, rgba(9, 10, 14, 0.88) 100%);
+    }
+
+    /* 拍照亭模式全局升级为满幅 Flow 奶油原木精品机台：彻底隐藏旧扁平 SVG/CSS 机身与假螺丝 */
+    body[data-ui="booth"] .device-shell,
+    body[data-ui="booth"] .device-shell.is-street {
+      width: 446px;
+      max-height: 856px;
+      border-radius: 28px;
+      padding: 0;
+      background: #141210;
+      border: 1px solid rgba(244, 232, 212, 0.30);
+      box-shadow:
+        0 46px 130px rgba(8, 6, 4, 0.88),
+        0 0 0 1px rgba(236, 220, 194, 0.14),
+        inset 0 1px 0 rgba(255, 248, 236, 0.28);
+    }
+    body[data-ui="booth"] .device-shell .screw,
+    body[data-ui="booth"] .device-shell .kiosk-hw-bottom,
+    body[data-ui="booth"] .device-shell .street-stage,
+    body[data-ui="booth"] .device-shell .booth-interior-photo {
+      display: none !important;
+    }
+    body[data-ui="booth"] .kiosk-hw-top,
+    body[data-ui="booth"] .screen-frame {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 顶部机台硬件头：横向磨砂乳白柔光灯条 + 可上下滑动的香槟金环定焦圆镜头（贴近黑屏上缘，无椭圆灯舱） */
+    body[data-ui="booth"] .device-shell.is-inner .kiosk-hw-top {
+      max-height: 60px;
+      padding: 6px 14px 3px;
+      background: transparent;
+      color: #f4f3ef;
+      align-items: center;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .kiosk-hw-top {
+      max-height: 0;
+      opacity: 0;
+      padding: 0;
+      pointer-events: none;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-speaker {
+      display: none;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-cam-bay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    body[data-ui="booth"] .hw-softbox-bar {
+      width: 82px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fffef9 0%, #f8efe0 100%);
+      border: 1px solid rgba(232, 212, 178, 0.68);
+      box-shadow: 0 0 12px rgba(255, 246, 224, 0.82), inset 0 1px 1px #ffffff;
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+    body[data-ui="booth"] .device-shell.cam-live .hw-softbox-bar,
+    body[data-ui="booth"] .hw-cam-bay:has(.hw-ring-light.boost) .hw-softbox-bar {
+      background: #ffffff;
+      box-shadow: 0 0 22px 4px var(--ring-glow, rgba(255, 244, 222, 0.95)), 0 0 10px var(--ring-color, #fffdf8);
+    }
+    body[data-ui="booth"] .hw-lens-track {
+      width: 28px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(14, 12, 10, 0.78) 0%, rgba(28, 24, 20, 0.64) 50%, rgba(14, 12, 10, 0.78) 100%);
+      border: 1px solid rgba(226, 206, 174, 0.34);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 248, 236, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-ring-light {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, #262c38 0%, #101216 58%, #07080a 100%);
+      border: 1.5px solid #d7be95;
+      box-shadow: 0 0 0 1.5px rgba(20, 17, 14, 0.72), 0 2px 6px rgba(0, 0, 0, 0.48);
+      transform: translateY(var(--lens-y, 0px));
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-ring-light.boost {
+      border-color: #fff3dc;
+      box-shadow: 0 0 0 2px rgba(255, 240, 212, 0.75), 0 0 16px var(--ring-glow, rgba(255, 244, 222, 0.9));
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-lens {
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #2b2d33;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-lens::after {
+      top: 2px;
+      left: 2.5px;
+      width: 3px;
+      height: 2px;
+    }
+    /* Step 2 镜头上下微调控制条（电动升降机位） */
+    .cam-tilt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(235, 214, 182, 0.22);
+      flex-shrink: 0;
+    }
+    .cam-tilt-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(246, 240, 228, 0.84);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .cam-tilt-pills {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .cam-tilt-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(246, 245, 241, 0.78);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .cam-tilt-btn:active { transform: scale(0.95); }
+    .cam-tilt-btn.active {
+      background: #f5e6cc;
+      color: #161412;
+      border-color: #f5e6cc;
+    }
+    .cam-box video {
+      object-position: center var(--cam-obj-y, 50%);
+      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), object-position 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cam-box video.tilt-up   { transform: scaleX(-1) scale(1.10) translateY(4%); }
+    .cam-box video.tilt-down { transform: scaleX(-1) scale(1.10) translateY(-4%); }
+    .cam-box video.unmirrored.tilt-up   { transform: scaleX(1) scale(1.10) translateY(4%); }
+    .cam-box video.unmirrored.tilt-down { transform: scaleX(1) scale(1.10) translateY(-4%); }
+    body[data-ui="booth"] .kiosk-hw-top .hw-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 78px;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-meta.right {
+      align-items: flex-end;
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-label {
+      color: rgba(246, 245, 241, 0.80);
+      font-size: 8px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.68);
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-status {
+      background: rgba(14, 13, 12, 0.72);
+      border: 1px solid rgba(235, 214, 182, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    body[data-ui="booth"] .kiosk-hw-top .hw-timer {
+      background: rgba(14, 13, 12, 0.72);
+      border: 1px solid rgba(235, 214, 182, 0.24);
+      color: #f5dcb0;
+      font-size: 10.5px;
+    }
+
+    /* Step 0：透明容器透出完整 kf0_street.jpg 拍照亭 */
+    body[data-ui="booth"] .device-shell.is-street .screen-frame {
+      background: transparent;
+      border: none;
+      border-radius: inherit;
+      box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-street .welcome-wrap {
+      padding: 2px 20px 22px;
+    }
+    body[data-ui="booth"] .device-shell.is-street .welcome-head {
+      margin-top: -2px;
+    }
+
+    /* Step 1 & 3：嵌入式 21.5" 哑光黑触控屏悬浮于 Flow kf1_monitor.jpg 奶油原木内壁与丝绒帘幕之间 */
+    body[data-ui="booth"] .device-shell.is-monitor .screen-frame {
+      margin: 4px 12px 14px;
+      border-radius: 13px;
+      border: 4px solid #141210;
+      background: rgba(15, 14, 15, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow:
+        inset 0 0 0 1px rgba(246, 232, 206, 0.12),
+        0 18px 46px rgba(14, 10, 6, 0.56),
+        0 0 0 1px rgba(235, 214, 182, 0.36);
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .booth-screen-bg {
+      opacity: 0.72;
+    }
+
+    /* Step 2：透出 Flow kf2_camera.jpg 双侧竖条柔光灯与中央环形补光镜头 */
+    body[data-ui="booth"] .device-shell.is-camera .screen-frame {
+      margin: 4px 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(180deg, rgba(12, 14, 19, 0.34) 0%, rgba(12, 14, 19, 0.74) 24%, rgba(11, 12, 17, 0.90) 44%, rgba(10, 11, 15, 0.95) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.52);
+    }
+    body[data-ui="booth"] .device-shell.is-camera .booth-screen-bg {
+      opacity: 0;
+    }
+    body[data-ui="booth"] .device-shell.is-camera .step-header {
+      padding-top: 6px;
+      padding-bottom: 10px;
+    }
+    body[data-ui="booth"] .device-shell.is-camera .step-h1,
+    body[data-ui="booth"] .device-shell.is-camera .step-h2 {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Step 4：全幅透出 Flow kf4_dispenser.jpg 拉丝金属出片口与银色取片托盘 */
+    body[data-ui="booth"] .device-shell.is-pickup .screen-frame {
+      margin: 0;
+      border: none;
+      border-radius: inherit;
+      background: transparent;
+      color: #f6f5f1;
+      box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .booth-screen-bg {
+      opacity: 0 !important;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .step-indicator {
+      color: rgba(246, 245, 241, 0.92);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .back-btn,
+    body[data-ui="booth"] .device-shell.is-pickup .booth-home-pill {
+      background: rgba(14, 16, 22, 0.66);
+      color: #f6f5f1;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: none;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .step-h1 {
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .step-h2 {
+      color: rgba(246, 245, 241, 0.80);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .export-mode-tabs {
+      background: rgba(14, 16, 22, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 11px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .em-tab {
+      color: rgba(244, 243, 239, 0.76);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .em-tab.sleeve-pill {
+      color: #f6dfb5;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .em-tab.active {
+      background: #f6f5f1;
+      color: #12141a;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .em-tab.sleeve-pill.active {
+      background: linear-gradient(135deg, #fffaf0 0%, #f1dec0 100%);
+      color: #14161c;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .em-tab.replay {
+      border-left-color: rgba(255, 255, 255, 0.16);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .print-progress-wrap {
+      background: rgba(255, 255, 255, 0.20);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .print-progress-bar {
+      background: linear-gradient(90deg, #f3e2c2, #ffffff);
+    }
+
+    /* Step 4 出纸阶段：将透明裁剪槽精确对齐到 kf4_dispenser.jpg 的真实黑色出纸缝 → 银色斜角取片盘 */
+    body[data-ui="booth"] .device-shell.is-pickup .print-stage {
+      position: relative;
+      padding: 4px 14px 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay {
+      position: absolute;
+      left: var(--flow-bay-left, 16%);
+      right: var(--flow-bay-right, 16%);
+      top: var(--flow-bay-top, 148px);
+      height: var(--flow-bay-h, 210px);
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      transition: background 0.35s ease, border-radius 0.35s ease;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-head,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-tray-back {
+      display: none !important;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .print-eject-wrap {
+      width: 100%;
+      height: 100%;
+      margin-top: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .print-eject-wrap canvas {
+      max-width: 58%;
+      max-height: 136px;
+      border-radius: 3px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.44);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-tray-lip {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--flow-lip-h, 30px);
+      border-radius: 4px 4px 8px 8px;
+      background: linear-gradient(180deg, rgba(255, 248, 236, 0.44) 0%, rgba(214, 198, 176, 0.56) 30%, rgba(146, 130, 112, 0.72) 100%);
+      border-top: 1.5px solid rgba(255, 248, 236, 0.78);
+      border-left: none;
+      border-right: none;
+      box-shadow: 0 -4px 12px rgba(24, 18, 12, 0.28);
+      padding-bottom: 4px;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .tray-lip-txt {
+      color: rgba(250, 248, 244, 0.88);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-tap-pill {
+      bottom: calc(var(--flow-lip-h, 30px) + 8px);
+      background: rgba(14, 16, 22, 0.90);
+      border: 1.5px solid rgba(255, 246, 228, 0.92);
+      color: #fffaf0;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56);
+    }
+
+    /* Step 4 拿起后（phase-picked）：平滑抬升为全幅高清展台展示「✨ 塑封打卡 / 纯净原图 / 暗调实景」 */
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked {
+      position: relative;
+      left: auto;
+      right: auto;
+      top: auto;
+      height: auto;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: 16px;
+      background: rgba(10, 12, 17, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked .pickup-tray-lip,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked .pickup-tray-shadow,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked .pickup-tap-pill {
+      display: none !important;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked .print-drop-card {
+      padding: 4px 0;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked .print-eject-wrap canvas {
+      max-width: 96%;
+      max-height: 100%;
+      border-radius: 8px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .export-actions {
+      position: relative;
+      z-index: 12;
+      padding: 6px 14px 16px;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .btn-save-main {
+      border-radius: 13px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1ece4 100%);
+      color: #12141a;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .btn-soft {
+      border-radius: 11px;
+      background: rgba(16, 18, 24, 0.78);
+      color: #f6f5f1;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: none;
+    }
+
     /* 移动端满屏适配 */
     @media (max-width: 520px) {
       .stage-root { padding: 6px; gap: 6px; }
       .device-shell,
       body[data-ui="booth"] .device-shell,
       body[data-ui="booth"] .device-shell.is-street {
-        width: 100%; max-height: none; border-radius: 20px;
+        width: 100%; max-height: none; border-radius: 20px; padding: 0;
       }
-      body[data-ui="booth"] .device-shell { padding: 8px 9px; }
-      body[data-ui="booth"] .device-shell.is-street { padding: 0; }
+      body[data-ui="booth"] .device-shell.is-monitor .screen-frame,
+      body[data-ui="booth"] .device-shell.is-camera .screen-frame {
+        margin: 2px 8px 10px;
+      }
+      body[data-ui="booth"] .hw-softbox-bar { width: 70px; height: 7px; }
+      body[data-ui="booth"] .kiosk-hw-top .hw-meta { min-width: 68px; }
       .hw-meta { min-width: 0; }
-      .hw-cam-bay { padding: 4px 10px; gap: 7px; }
-      .hw-ring-light { width: 42px; height: 42px; }
       .street-layer-booth { transform-origin: 41% 56%; }
     }
 
@@ -2592,10 +3069,19 @@ window.BOOTH_SCENES = {
     </div>
 
     <div class="device-shell is-street" id="deviceShell">
+      <!-- 全流程 Google Flow 摄影实景底图（Step 0 街景 / Step 1&3 哑光黑屏 / Step 2 环灯镜头 / Step 4 拉丝取片舱） -->
+      <div class="booth-flow-bg" id="boothFlowBg" aria-hidden="true">
+        <div class="flow-scene-layer active" id="flowScene0" data-kf="kf0_street"></div>
+        <div class="flow-scene-layer" id="flowScene1" data-kf="kf1_monitor"></div>
+        <div class="flow-scene-layer" id="flowScene2" data-kf="kf2_camera"></div>
+        <div class="flow-scene-layer" id="flowScene4" data-kf="kf4_dispenser"></div>
+        <div class="flow-scene-scrim" id="flowSceneScrim"></div>
+      </div>
+
       <span class="screw tl"></span><span class="screw tr"></span>
       <span class="screw bl"></span><span class="screw br"></span>
 
-      <!-- 真实不锈钢机台顶部硬件头（双侧柔光条 + 镜头环形灯 + 扬声器孔 + 状态灯） -->
+      <!-- 精品奶油机台顶部硬件头（横向磨砂乳白柔光灯条 + 紧贴屏幕正上方的定焦圆镜头 + 状态灯） -->
       <div class="kiosk-hw-top">
         <div class="hw-meta">
           <span class="hw-label">FRAME / 04</span>
@@ -2603,11 +3089,12 @@ window.BOOTH_SCENES = {
           <span class="hw-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="hw-cam-bay">
-          <span class="hw-strip-lamp" aria-hidden="true"></span>
-          <div class="hw-ring-light" id="hwRingLight" title="机台环形补光灯">
-            <div class="hw-lens"></div>
+          <span class="hw-softbox-bar" id="hwSoftboxBar" aria-hidden="true"></span>
+          <div class="hw-lens-track" id="hwLensTrack" title="点击上下微调镜头机位">
+            <div class="hw-ring-light" id="hwRingLight" title="机台定焦镜头（可上下微调）">
+              <div class="hw-lens"></div>
+            </div>
           </div>
-          <span class="hw-strip-lamp" aria-hidden="true"></span>
         </div>
         <div class="hw-meta right">
           <span class="hw-label">NO.04 · 24H</span>
@@ -2849,7 +3336,17 @@ window.BOOTH_SCENES = {
                 <div class="src-card" id="btnOpenCam">
                   <span class="ico">📷</span>
                   <span class="lbl">现场倒计时拍</span>
-                  <span class="sub">屏幕 / 环形补光</span>
+                  <span class="sub">屏幕 / 柔光条补光</span>
+                </div>
+              </div>
+
+              <!-- 电动升降镜头高低机位微调条 -->
+              <div class="cam-tilt-bar" id="camTiltBar">
+                <span class="cam-tilt-lbl">↕ 镜头上下微调</span>
+                <div class="cam-tilt-pills" role="group" aria-label="镜头高低机位">
+                  <button type="button" class="cam-tilt-btn" data-tilt="-1">高机位</button>
+                  <button type="button" class="cam-tilt-btn active" data-tilt="0">平视</button>
+                  <button type="button" class="cam-tilt-btn" data-tilt="1">低机位</button>
                 </div>
               </div>
 
@@ -2862,6 +3359,7 @@ window.BOOTH_SCENES = {
                 <div class="cam-count" id="camCount"></div>
                 <div class="cam-controls">
                   <button class="cam-mini" id="btnCamLight">补光</button>
+                  <button class="cam-mini" id="btnCamTilt" title="电动上下调节镜头高度">↕ 平视</button>
                   <button class="cam-mini" id="btnCamMirror">⇄ 镜像</button>
                   <button class="cam-shutter" id="btnSnap" title="3秒倒计时单拍"></button>
                   <button class="cam-mini auto-btn" id="btnAutoSeq">⚡ 连拍</button>
@@ -3052,7 +3550,7 @@ window.BOOTH_SCENES = {
 
   <script>
     const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-    const DEMO_BASE = '../demo';
+    const DEMO_BASE = './demo';
     const ASSETS = window.WINTER_ASSETS || {};
     let nextImgUid = 1;
 
@@ -3091,7 +3589,7 @@ window.BOOTH_SCENES = {
     const _inlineRepoSrc = new Map((Array.isArray(window.REPO_FRAMES) ? window.REPO_FRAMES : []).map(x => [x.id, x.src]));
     REPO_FRAMES_META.forEach(rf => {
       rf._isRepo = true;
-      rf.src = _inlineRepoSrc.get(rf.id) || `../demo/frames/${rf.id}.jpg?v=55`;
+      rf.src = _inlineRepoSrc.get(rf.id) || `./demo/frames/${rf.id}.jpg?v=55`;
     });
 
     // 23 款内置原创单字英文代号相框（同样按色彩鲜艳度 → 暖调 → 极简黑白排序）
@@ -3170,6 +3668,7 @@ window.BOOTH_SCENES = {
     let slotTransforms = []; // { ox, oy, zoom }
     let swapSourceIdx = -1;
     let camMirrored = true;
+    let camTiltPos = 0; // -1 高机位 | 0 平视 | 1 低机位
     let poseIdx = 0;
     let comparingOriginal = false;
     let dateStampMode = 0;
@@ -3372,6 +3871,30 @@ window.BOOTH_SCENES = {
       playTone(210, 0.14, 'sine', 0.032, 0);
       playTone(174, 0.18, 'triangle', 0.024, 0.08);
     }
+    function playLensServo(dir = 0) {
+      haptic(8);
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const flt = ac.createBiquadFilter();
+      const gain = ac.createGain();
+      osc.type = 'sawtooth';
+      const f0 = dir < 0 ? 250 : (dir > 0 ? 330 : 290);
+      const f1 = dir < 0 ? 355 : (dir > 0 ? 235 : 310);
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.linearRampToValueAtTime(f1, now + 0.24);
+      flt.type = 'bandpass';
+      flt.frequency.value = 540;
+      flt.Q.value = 1.6;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.036, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+      osc.connect(flt); flt.connect(gain); gain.connect(ac.destination);
+      osc.start(now); osc.stop(now + 0.28);
+      // 机械导轨到位轻嗒声
+      playTone(760, 0.035, 'triangle', 0.038, 0.23);
+    }
 
     // 触屏按压光圈涟漪（街角拍照亭模式）
     function spawnTouchRipple(x, y) {
@@ -3430,8 +3953,10 @@ window.BOOTH_SCENES = {
       shellEl.classList.toggle('is-street', mode === 'booth' && curStep === 0);
       shellEl.classList.toggle('is-inner', curStep > 0);
       shellEl.classList.toggle('is-monitor', mode === 'booth' && curStep >= 1 && curStep <= 3);
+      shellEl.classList.toggle('is-camera', mode === 'booth' && curStep === 2);
       shellEl.classList.toggle('is-pickup', mode === 'booth' && curStep === 4);
       document.body.classList.toggle('in-room', mode === 'booth' && curStep > 0);
+      syncBoothFlowBackdrop(curStep);
 
       if (mode === 'booth' && !silent) {
         sfxEnabled = true;
@@ -3474,6 +3999,7 @@ window.BOOTH_SCENES = {
       } else {
         txt.textContent = curStep === 0 ? 'STANDBY' : 'READY';
       }
+      shellEl.classList.toggle('cam-live', Boolean(camStream));
     }
 
     function renderBoothTimer() {
@@ -3548,9 +4074,9 @@ window.BOOTH_SCENES = {
 
     // 非阻塞加载背景、胡桃木咖啡桌与当前选中相框底图（54 款相框列表已在启动时同步就绪，无需排队解码 31 张大图！）
     async function loadBackgroundAssets() {
-      const wBg = ASSETS.welcomeBg || (location.protocol !== 'file:' ? '../demo/frames/welcome_bg.jpg?v=54' : '');
-      const sBg = ASSETS.studioBg || (location.protocol !== 'file:' ? '../demo/frames/studio_bg.jpg?v=54' : '');
-      const tBg = ASSETS.tableBg || (location.protocol !== 'file:' ? '../demo/frames/table_bg.jpg?v=54' : '');
+      const wBg = ASSETS.welcomeBg || (location.protocol !== 'file:' ? './demo/frames/welcome_bg.jpg?v=54' : '');
+      const sBg = ASSETS.studioBg || (location.protocol !== 'file:' ? './demo/frames/studio_bg.jpg?v=54' : '');
+      const tBg = ASSETS.tableBg || (location.protocol !== 'file:' ? './demo/frames/table_bg.jpg?v=54' : '');
       if (wBg) document.getElementById('bgWelcome').style.backgroundImage = `url("${wBg}")`;
       if (sBg) document.getElementById('bgStudio').style.backgroundImage = `url("${sBg}")`;
       const scenes = window.BOOTH_SCENES || {};
@@ -3822,13 +4348,103 @@ window.BOOTH_SCENES = {
       }
     }
 
+    const povDispenserAnchors = {
+      slitY: 0.433,
+      trayBottomY: 0.692,
+      lipTopY: 0.642,
+      trayLeft: 0.16,
+      trayRight: 0.16,
+    };
+
+    function syncBoothFlowBackdropUrls() {
+      const map = [
+        ['flowScene0', 'kf0_street'],
+        ['flowScene1', 'kf1_monitor'],
+        ['flowScene2', 'kf2_camera'],
+        ['flowScene4', 'kf4_dispenser'],
+      ];
+      map.forEach(([id, kf]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const url = getPovKeyframeUrl(kf);
+        if (url && el.dataset.appliedUrl !== url) {
+          el.dataset.appliedUrl = url;
+          el.style.backgroundImage = `url("${url}")`;
+        }
+      });
+    }
+
+    function ensurePovKeyframeLoaded(kfId) {
+      if (!kfId) return;
+      const url = getPovKeyframeUrl(kfId);
+      if (url && !povKeyframeImages[kfId]) {
+        registerPovKeyframe(kfId, url);
+      }
+      syncBoothFlowBackdropUrls();
+    }
+
+    function syncBoothFlowBackdrop(step) {
+      const activeId = step === 0 ? 'flowScene0' : (step === 2 ? 'flowScene2' : (step === 4 ? 'flowScene4' : 'flowScene1'));
+      ['flowScene0', 'flowScene1', 'flowScene2', 'flowScene4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', id === activeId);
+      });
+      ensurePovKeyframeLoaded(getStepKeyframeId(step));
+      if (step === 4) alignDispenserToFlowPhoto();
+    }
+
+    function alignDispenserToFlowPhoto() {
+      const bay = document.getElementById('pickupBay');
+      const well = document.getElementById('dispenserWell');
+      if (!bay || !well || !shellEl || uiMode !== 'booth') return;
+      const sRect = shellEl.getBoundingClientRect();
+      const wRect = well.getBoundingClientRect();
+      if (!sRect.width || !sRect.height || !wRect.height) return;
+      // 720x1280 9:16 实景图按 cover 居中铺满 deviceShell，计算真实出纸缝与取片盘像素坐标
+      const scale = Math.max(sRect.width / 720, sRect.height / 1280);
+      const imgH = 1280 * scale;
+      const imgTop = (sRect.height - imgH) / 2;
+      const slitY = imgTop + imgH * povDispenserAnchors.slitY;
+      const trayBottomY = imgTop + imgH * povDispenserAnchors.trayBottomY;
+      const lipH = Math.max(22, Math.min(44, Math.round(imgH * (povDispenserAnchors.trayBottomY - povDispenserAnchors.lipTopY))));
+      const wellOffsetY = wRect.top - sRect.top;
+      const bayTop = Math.max(66, Math.round(slitY - wellOffsetY));
+      const bayH = Math.max(150, Math.round(trayBottomY - slitY));
+      bay.style.setProperty('--flow-bay-top', `${bayTop}px`);
+      bay.style.setProperty('--flow-bay-h', `${bayH}px`);
+      bay.style.setProperty('--flow-lip-h', `${lipH}px`);
+      bay.style.setProperty('--flow-bay-left', `${Math.round(povDispenserAnchors.trayLeft * 100)}%`);
+      bay.style.setProperty('--flow-bay-right', `${Math.round(povDispenserAnchors.trayRight * 100)}%`);
+    }
+
+    function applyManifestAlignment(manifestData) {
+      if (!manifestData || typeof manifestData !== 'object') return;
+      const a = manifestData.alignment || manifestData.anchors || {};
+      const d = a.kf4_dispenser || a.dispenser || a.step4 || null;
+      if (!d || typeof d !== 'object') return;
+      const toFrac = (v) => (typeof v === 'number' && isFinite(v)) ? (v > 1 ? v / 100 : v) : null;
+      const sY = toFrac(d.slitBottomY ?? d.slitY ?? d.slit_y);
+      const tB = toFrac(d.trayBottomY ?? d.tray_bottom_y);
+      const lT = toFrac(d.lipTopY ?? d.lip_top_y);
+      const tL = toFrac(d.trayLeft ?? d.tray_left);
+      const tR = toFrac(d.trayRight ?? d.tray_right);
+      if (sY !== null && sY > 0.2 && sY < 0.7) povDispenserAnchors.slitY = sY;
+      if (tB !== null && tB > povDispenserAnchors.slitY + 0.12 && tB < 0.92) povDispenserAnchors.trayBottomY = tB;
+      if (lT !== null && lT > povDispenserAnchors.slitY && lT < povDispenserAnchors.trayBottomY) povDispenserAnchors.lipTopY = lT;
+      if (tL !== null && tL >= 0.06 && tL <= 0.32) povDispenserAnchors.trayLeft = tL;
+      if (tR !== null && tR >= 0.06 && tR <= 0.32) povDispenserAnchors.trayRight = tR;
+      if (curStep === 4) alignDispenserToFlowPhoto();
+    }
+
     function registerPovKeyframe(kfId, url) {
       if (!url) return;
       povKeyframeUrls[kfId] = url;
+      syncBoothFlowBackdropUrls();
       loadImg(url, 1).then((im) => {
         if (im) {
           povKeyframeImages[kfId] = im;
           if (kfId === 'kf0_street') sleeveBgDirty = true;
+          syncBoothFlowBackdropUrls();
         }
       });
     }
@@ -3908,9 +4524,11 @@ window.BOOTH_SCENES = {
       ['kf0_street', 'kf1_monitor', 'kf2_camera', 'kf4_dispenser'].forEach(kf => {
         if (inlineKfs[kf]) registerPovKeyframe(kf, inlineKfs[kf]);
       });
+      syncBoothFlowBackdrop(curStep);
 
       const wireFromManifest = (manifestData) => {
         collectTransitionFilenames(manifestData, povAvailableFiles);
+        applyManifestAlignment(manifestData);
         povManifestVer = (manifestData && (manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
           ? encodeURIComponent(String(manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
           : 'v1';
@@ -3925,6 +4543,7 @@ window.BOOTH_SCENES = {
         if (povKeyframeUrls.kf0_street && !povKeyframeImages.kf0_street) {
           registerPovKeyframe('kf0_street', povKeyframeUrls.kf0_street);
         }
+        syncBoothFlowBackdrop(curStep);
 
         // 2. 独占带宽优先预热 t01_enter.mp4，就绪后再串行排队 t12 → t23 → t34 → 逆向视频
         const orderedClips = [
@@ -4350,8 +4969,10 @@ window.BOOTH_SCENES = {
       shellEl.classList.toggle('is-inner', step > 0);
       shellEl.classList.toggle('is-street', uiMode === 'booth' && step === 0);
       shellEl.classList.toggle('is-monitor', uiMode === 'booth' && step >= 1 && step <= 3);
+      shellEl.classList.toggle('is-camera', uiMode === 'booth' && step === 2);
       shellEl.classList.toggle('is-pickup', uiMode === 'booth' && step === 4);
       document.body.classList.toggle('in-room', uiMode === 'booth' && step > 0);
+      syncBoothFlowBackdrop(step);
       document.getElementById('btnBack').style.visibility = step === 0 ? 'hidden' : 'visible';
 
       const labels = [
@@ -4980,6 +5601,55 @@ window.BOOTH_SCENES = {
       showToast(camMirrored ? '已开启自拍镜像（自然理发摆姿）' : '已切换为正向真实视角');
     };
 
+    function setCamTiltPos(pos, silent = false) {
+      const nextPos = pos < 0 ? -1 : (pos > 0 ? 1 : 0);
+      const delta = nextPos - camTiltPos;
+      camTiltPos = nextPos;
+      const lensY = nextPos * 5;
+      const ringEl = document.getElementById('hwRingLight');
+      if (ringEl) ringEl.style.setProperty('--lens-y', `${lensY}px`);
+      const vid = document.getElementById('camVideo');
+      if (vid) {
+        vid.style.setProperty('--cam-obj-y', nextPos < 0 ? '24%' : (nextPos > 0 ? '76%' : '50%'));
+        vid.classList.toggle('tilt-up', nextPos < 0);
+        vid.classList.toggle('tilt-down', nextPos > 0);
+      }
+      const f2 = document.getElementById('flowScene2');
+      if (f2) {
+        f2.style.backgroundPosition = `center ${50 + nextPos * 4}%`;
+      }
+      const labels = { '-1': '高机位', '0': '平视', '1': '低机位' };
+      const lbl = labels[String(nextPos)] || '平视';
+      const btnTilt = document.getElementById('btnCamTilt');
+      if (btnTilt) btnTilt.textContent = `↕ ${lbl}`;
+      document.querySelectorAll('.cam-tilt-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.tilt) === nextPos);
+      });
+      if (!silent) {
+        playLensServo(delta || nextPos);
+        showToast(`镜头已电动滑移至「${lbl}」`);
+      }
+    }
+    document.querySelectorAll('.cam-tilt-btn').forEach(btn => {
+      btn.onclick = () => setCamTiltPos(Number(btn.dataset.tilt), false);
+    });
+    const btnCamTiltEl = document.getElementById('btnCamTilt');
+    if (btnCamTiltEl) {
+      btnCamTiltEl.onclick = () => {
+        const order = [-1, 0, 1];
+        const next = order[(order.indexOf(camTiltPos) + 1) % order.length];
+        setCamTiltPos(next, false);
+      };
+    }
+    const hwLensTrackEl = document.getElementById('hwLensTrack');
+    if (hwLensTrackEl) {
+      hwLensTrackEl.onclick = () => {
+        const order = [-1, 0, 1];
+        const next = order[(order.indexOf(camTiltPos) + 1) % order.length];
+        setCamTiltPos(next, false);
+      };
+    }
+
     function runSingleCountdownSnap(onDone) {
       if (countdownTimer || !camStream) return;
       if (lockedHostIndices.has(activeSlotIdx)) {
@@ -5010,7 +5680,15 @@ window.BOOTH_SCENES = {
           c.width = vid.videoWidth || 480; c.height = vid.videoHeight || 640;
           const g = c.getContext('2d');
           if (camMirrored) { g.translate(c.width, 0); g.scale(-1, 1); }
-          g.drawImage(vid, 0, 0, c.width, c.height);
+          if (camTiltPos !== 0) {
+            const z = 1.10;
+            const dw = c.width * z, dh = c.height * z;
+            const dx = (c.width - dw) / 2;
+            const dy = (c.height - dh) / 2 + (camTiltPos < 0 ? c.height * 0.04 : -c.height * 0.04);
+            g.drawImage(vid, dx, dy, dw, dh);
+          } else {
+            g.drawImage(vid, 0, 0, c.width, c.height);
+          }
           loadImg(c.toDataURL('image/jpeg', 0.88)).then(im => {
             if (im) {
               slotPhotos[snapTarget] = im;
@@ -6304,11 +6982,12 @@ window.BOOTH_SCENES = {
       if (pSub) pSub.textContent = '热升华逐行打印中，即将从上方出片口掉落至取片框';
 
       requestAnimationFrame(() => {
-        const chuteH = wrap.clientHeight || 340;
-        const cardH = Math.max(72, card.offsetHeight || 190);
+        alignDispenserToFlowPhoto();
+        const chuteH = wrap.clientHeight || 205;
+        const cardH = Math.max(72, card.offsetHeight || 124);
         const hangY = 2;
-        const restY = Math.max(46, Math.round(chuteH - cardH - 16));
-        const span = Math.max(36, restY - hangY);
+        const restY = Math.max(32, Math.round(chuteH - cardH - 14));
+        const span = Math.max(28, restY - hangY);
         wrap.style.setProperty('--start-y', `-${cardH + 18}px`);
         wrap.style.setProperty('--feed-1', `-${Math.round(cardH * 0.72)}px`);
         wrap.style.setProperty('--feed-2', `-${Math.round(cardH * 0.44)}px`);
@@ -6608,13 +7287,22 @@ window.BOOTH_SCENES = {
     // 街景轻微指针视差 & 点击空旷门洞时提示选择两种入亭方式
     shellEl.addEventListener('pointermove', (e) => {
       if (uiMode !== 'booth' || curStep !== 0 || isTransitioning) return;
-      const st = document.getElementById('streetStage');
-      if (!st) return;
       const r = shellEl.getBoundingClientRect();
       const dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
       const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
-      st.style.setProperty('--px', dx.toFixed(1) + 'px');
-      st.style.setProperty('--py', dy.toFixed(1) + 'px');
+      const st = document.getElementById('streetStage');
+      if (st) {
+        st.style.setProperty('--px', dx.toFixed(1) + 'px');
+        st.style.setProperty('--py', dy.toFixed(1) + 'px');
+      }
+      const fb = document.getElementById('boothFlowBg');
+      if (fb) {
+        fb.style.setProperty('--px', dx.toFixed(1) + 'px');
+        fb.style.setProperty('--py', dy.toFixed(1) + 'px');
+      }
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (curStep === 4 && uiMode === 'booth') alignDispenserToFlowPhoto();
     }, { passive: true });
     document.getElementById('screen0').addEventListener('click', (e) => {
       if (uiMode !== 'booth' || e.target.closest('button')) return;

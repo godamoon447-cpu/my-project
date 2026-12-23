@@ -1,221 +1,221 @@
 {
-    "project":  "FRAME04_POV",
-    "version":  "2026-12-23T15:23Z-web720",
-    "generatedAt":  "2026-12-23T07:22:15Z",
-    "creditsUsed":  {
-                        "keyframes":  0,
-                        "videos":  36,
-                        "reverseClips":  0,
-                        "total":  36
-                    },
-    "keyframes":  [
-                      {
-                          "filename":  "kf0_street.jpg",
-                          "type":  "image/jpeg",
-                          "width":  720,
-                          "height":  1280,
-                          "bytes":  105996,
-                          "source":  "flow-nano-banana-3-0cr-720p-web"
-                      },
-                      {
-                          "filename":  "kf1_monitor.jpg",
-                          "type":  "image/jpeg",
-                          "width":  720,
-                          "height":  1280,
-                          "bytes":  85270,
-                          "source":  "flow-nano-banana-3-0cr-720p-web"
-                      },
-                      {
-                          "filename":  "kf2_camera.jpg",
-                          "type":  "image/jpeg",
-                          "width":  720,
-                          "height":  1280,
-                          "bytes":  102611,
-                          "source":  "flow-nano-banana-3-0cr-720p-web"
-                      },
-                      {
-                          "filename":  "kf4_dispenser.jpg",
-                          "type":  "image/jpeg",
-                          "width":  720,
-                          "height":  1280,
-                          "bytes":  100374,
-                          "source":  "flow-nano-banana-3-0cr-720p-web"
-                      }
-                  ],
-    "videos":  [
-                   {
-                       "filename":  "t01_enter.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  1131003,
-                       "duration":  3.029,
-                       "faststart":  true,
-                       "source":  "flow-omni-1.2-flash-720p"
-                   },
-                   {
-                       "filename":  "t12_camera.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  581720,
-                       "duration":  3.029,
-                       "faststart":  true,
-                       "source":  "flow-omni-1.2-flash-720p"
-                   },
-                   {
-                       "filename":  "t23_screen.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  845935,
-                       "duration":  3.029,
-                       "faststart":  true,
-                       "source":  "flow-omni-1.2-flash-720p"
-                   },
-                   {
-                       "filename":  "t34_dispenser.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  968311,
-                       "duration":  3.029,
-                       "faststart":  true,
-                       "source":  "flow-omni-1.2-flash-720p"
-                   },
-                   {
-                       "filename":  "t10_exit.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  719448,
-                       "duration":  3,
-                       "faststart":  true,
-                       "source":  "ffmpeg-reverse-0cr"
-                   },
-                   {
-                       "filename":  "t21_monitor.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  388356,
-                       "duration":  3,
-                       "faststart":  true,
-                       "source":  "ffmpeg-reverse-0cr"
-                   },
-                   {
-                       "filename":  "t43_monitor.mp4",
-                       "type":  "video/mp4",
-                       "width":  720,
-                       "height":  1280,
-                       "bytes":  625203,
-                       "duration":  3,
-                       "faststart":  true,
-                       "source":  "ffmpeg-reverse-0cr"
-                   }
-               ],
-    "files":  {
-                  "kf0_street.jpg":  {
-                                         "filename":  "kf0_street.jpg",
-                                         "type":  "image/jpeg",
-                                         "width":  720,
-                                         "height":  1280,
-                                         "bytes":  105996,
-                                         "source":  "flow-nano-banana-3-0cr-720p-web"
-                                     },
-                  "kf1_monitor.jpg":  {
-                                          "filename":  "kf1_monitor.jpg",
-                                          "type":  "image/jpeg",
-                                          "width":  720,
-                                          "height":  1280,
-                                          "bytes":  85270,
-                                          "source":  "flow-nano-banana-3-0cr-720p-web"
-                                      },
-                  "kf2_camera.jpg":  {
-                                         "filename":  "kf2_camera.jpg",
-                                         "type":  "image/jpeg",
-                                         "width":  720,
-                                         "height":  1280,
-                                         "bytes":  102611,
-                                         "source":  "flow-nano-banana-3-0cr-720p-web"
-                                     },
-                  "kf4_dispenser.jpg":  {
-                                            "filename":  "kf4_dispenser.jpg",
-                                            "type":  "image/jpeg",
-                                            "width":  720,
-                                            "height":  1280,
-                                            "bytes":  100374,
-                                            "source":  "flow-nano-banana-3-0cr-720p-web"
-                                        },
-                  "t01_enter.mp4":  {
-                                        "filename":  "t01_enter.mp4",
-                                        "type":  "video/mp4",
-                                        "width":  720,
-                                        "height":  1280,
-                                        "bytes":  1131003,
-                                        "duration":  3.029,
-                                        "faststart":  true,
-                                        "source":  "flow-omni-1.2-flash-720p"
-                                    },
-                  "t12_camera.mp4":  {
-                                         "filename":  "t12_camera.mp4",
-                                         "type":  "video/mp4",
-                                         "width":  720,
-                                         "height":  1280,
-                                         "bytes":  581720,
-                                         "duration":  3.029,
-                                         "faststart":  true,
-                                         "source":  "flow-omni-1.2-flash-720p"
-                                     },
-                  "t23_screen.mp4":  {
-                                         "filename":  "t23_screen.mp4",
-                                         "type":  "video/mp4",
-                                         "width":  720,
-                                         "height":  1280,
-                                         "bytes":  845935,
-                                         "duration":  3.029,
-                                         "faststart":  true,
-                                         "source":  "flow-omni-1.2-flash-720p"
-                                     },
-                  "t34_dispenser.mp4":  {
-                                            "filename":  "t34_dispenser.mp4",
-                                            "type":  "video/mp4",
-                                            "width":  720,
-                                            "height":  1280,
-                                            "bytes":  968311,
-                                            "duration":  3.029,
-                                            "faststart":  true,
-                                            "source":  "flow-omni-1.2-flash-720p"
-                                        },
-                  "t10_exit.mp4":  {
-                                       "filename":  "t10_exit.mp4",
-                                       "type":  "video/mp4",
-                                       "width":  720,
-                                       "height":  1280,
-                                       "bytes":  719448,
-                                       "duration":  3,
-                                       "faststart":  true,
-                                       "source":  "ffmpeg-reverse-0cr"
-                                   },
-                  "t21_monitor.mp4":  {
-                                          "filename":  "t21_monitor.mp4",
-                                          "type":  "video/mp4",
-                                          "width":  720,
-                                          "height":  1280,
-                                          "bytes":  388356,
-                                          "duration":  3,
-                                          "faststart":  true,
-                                          "source":  "ffmpeg-reverse-0cr"
-                                      },
-                  "t43_monitor.mp4":  {
-                                          "filename":  "t43_monitor.mp4",
-                                          "type":  "video/mp4",
-                                          "width":  720,
-                                          "height":  1280,
-                                          "bytes":  625203,
-                                          "duration":  3,
-                                          "faststart":  true,
-                                          "source":  "ffmpeg-reverse-0cr"
-                                      }
-              }
+  "project": "FRAME04_POV",
+  "version": "2026-12-23-cream-inline-v2-kf0-1798017687289",
+  "generatedAt": "2026-12-23T09:21:27.286Z",
+  "creditsUsed": {
+    "keyframes": 0,
+    "videos": 36,
+    "reverseClips": 0,
+    "total": 36
+  },
+  "keyframes": [
+    {
+      "filename": "kf0_street.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 105996,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    {
+      "filename": "kf1_monitor.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 85270,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    {
+      "filename": "kf2_camera.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 102611,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    {
+      "filename": "kf4_dispenser.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 100374,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    }
+  ],
+  "videos": [
+    {
+      "filename": "t01_enter.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 1131003,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    {
+      "filename": "t12_camera.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 581720,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    {
+      "filename": "t23_screen.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 845935,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    {
+      "filename": "t34_dispenser.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 968311,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    {
+      "filename": "t10_exit.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 719448,
+      "duration": 3,
+      "faststart": true,
+      "source": "ffmpeg-reverse-0cr"
+    },
+    {
+      "filename": "t21_monitor.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 388356,
+      "duration": 3,
+      "faststart": true,
+      "source": "ffmpeg-reverse-0cr"
+    },
+    {
+      "filename": "t43_monitor.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 625203,
+      "duration": 3,
+      "faststart": true,
+      "source": "ffmpeg-reverse-0cr"
+    }
+  ],
+  "files": {
+    "kf0_street.jpg": {
+      "filename": "kf0_street.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 105996,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    "kf1_monitor.jpg": {
+      "filename": "kf1_monitor.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 85270,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    "kf2_camera.jpg": {
+      "filename": "kf2_camera.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 102611,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    "kf4_dispenser.jpg": {
+      "filename": "kf4_dispenser.jpg",
+      "type": "image/jpeg",
+      "width": 720,
+      "height": 1280,
+      "bytes": 100374,
+      "source": "flow-nano-banana-3-0cr-720p-web"
+    },
+    "t01_enter.mp4": {
+      "filename": "t01_enter.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 1131003,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    "t12_camera.mp4": {
+      "filename": "t12_camera.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 581720,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    "t23_screen.mp4": {
+      "filename": "t23_screen.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 845935,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    "t34_dispenser.mp4": {
+      "filename": "t34_dispenser.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 968311,
+      "duration": 3.029,
+      "faststart": true,
+      "source": "flow-omni-1.2-flash-720p"
+    },
+    "t10_exit.mp4": {
+      "filename": "t10_exit.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 719448,
+      "duration": 3,
+      "faststart": true,
+      "source": "ffmpeg-reverse-0cr"
+    },
+    "t21_monitor.mp4": {
+      "filename": "t21_monitor.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 388356,
+      "duration": 3,
+      "faststart": true,
+      "source": "ffmpeg-reverse-0cr"
+    },
+    "t43_monitor.mp4": {
+      "filename": "t43_monitor.mp4",
+      "type": "video/mp4",
+      "width": 720,
+      "height": 1280,
+      "bytes": 625203,
+      "duration": 3,
+      "faststart": true,
+      "source": "ffmpeg-reverse-0cr"
+    }
+  }
 }
