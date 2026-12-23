@@ -1,21 +1,19 @@
 {
   "project": "FRAME04_POV",
-  "version": "2026-12-23-cream-inline-v2-kf0-1798017687289",
-  "generatedAt": "2026-12-23T09:21:27.286Z",
+  "version": "2026-12-23-cream-inline-v2-full",
+  "generatedAt": "2026-12-23T14:20:10.242Z",
   "creditsUsed": {
     "keyframes": 0,
     "videos": 36,
     "reverseClips": 0,
     "total": 36
   },
-  "alignment": {
-    "kf4_dispenser": {
-      "slitY": 0.433,
-      "trayBottomY": 0.692,
-      "lipTopY": 0.642,
-      "trayLeft": 0.16,
-      "trayRight": 0.16
-    }
+  "dispenserAnchors": {
+    "slitY": 0.422,
+    "trayBottomY": 0.558,
+    "lipTopY": 0.542,
+    "trayLeft": 0.335,
+    "trayRight": 0.335
   },
   "keyframes": [
     {
@@ -23,7 +21,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 147569,
+      "bytes": 99508,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     {
@@ -31,7 +29,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 85270,
+      "bytes": 53928,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     {
@@ -39,7 +37,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 102611,
+      "bytes": 57221,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     {
@@ -47,7 +45,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 100374,
+      "bytes": 48682,
       "source": "flow-nano-banana-3-0cr-720p-web"
     }
   ],
@@ -57,47 +55,47 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 1131003,
-      "duration": 3.029,
+      "bytes": 483090,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     {
       "filename": "t12_camera.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 581720,
-      "duration": 3.029,
+      "bytes": 187799,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     {
       "filename": "t23_screen.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 845935,
-      "duration": 3.029,
+      "bytes": 290517,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     {
       "filename": "t34_dispenser.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 968311,
-      "duration": 3.029,
+      "bytes": 320879,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     {
       "filename": "t10_exit.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 719448,
+      "bytes": 469082,
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
@@ -107,7 +105,7 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 388356,
+      "bytes": 210702,
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
@@ -117,7 +115,7 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 625203,
+      "bytes": 306547,
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
@@ -129,7 +127,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 147569,
+      "bytes": 99508,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     "kf1_monitor.jpg": {
@@ -137,7 +135,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 85270,
+      "bytes": 53928,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     "kf2_camera.jpg": {
@@ -145,7 +143,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 102611,
+      "bytes": 57221,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     "kf4_dispenser.jpg": {
@@ -153,7 +151,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 100374,
+      "bytes": 48682,
       "source": "flow-nano-banana-3-0cr-720p-web"
     },
     "t01_enter.mp4": {
@@ -161,47 +159,47 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 1131003,
-      "duration": 3.029,
+      "bytes": 483090,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     "t12_camera.mp4": {
       "filename": "t12_camera.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 581720,
-      "duration": 3.029,
+      "bytes": 187799,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     "t23_screen.mp4": {
       "filename": "t23_screen.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 845935,
-      "duration": 3.029,
+      "bytes": 290517,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     "t34_dispenser.mp4": {
       "filename": "t34_dispenser.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 968311,
-      "duration": 3.029,
+      "bytes": 320879,
+      "duration": 3,
       "faststart": true,
-      "source": "flow-omni-1.2-flash-720p"
+      "source": "flow-omni-1.2-flash-720p-cream-inline-v2"
     },
     "t10_exit.mp4": {
       "filename": "t10_exit.mp4",
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 719448,
+      "bytes": 469082,
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
@@ -211,7 +209,7 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 388356,
+      "bytes": 210702,
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
@@ -221,7 +219,7 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 625203,
+      "bytes": 306547,
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr"
