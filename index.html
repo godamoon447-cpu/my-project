@@ -1142,47 +1142,6 @@
     .pov-video.playing {
       opacity: 1;
     }
-    .pov-screen-mirror {
-      position: absolute;
-      z-index: 4;
-      overflow: hidden;
-      border-radius: 3px;
-      background: linear-gradient(155deg, #fbf7f1 0%, #ebe3d7 100%);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 26px rgba(255, 244, 224, 0.24);
-      opacity: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      will-change: left, top, width, height, opacity;
-    }
-    .pov-mirror-img {
-      width: 100%;
-      height: calc(100% - 20px);
-      object-fit: contain;
-      border-radius: 2px;
-      display: block;
-      filter: drop-shadow(0 4px 10px rgba(30, 24, 18, 0.14));
-    }
-    .pov-mirror-hud {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 3px 4px 0;
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      color: rgba(46, 38, 30, 0.72);
-      font-weight: 600;
-    }
-    .pov-mirror-glare {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(128deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 45%);
-      pointer-events: none;
-    }
     .pov-strobe-flash {
       position: absolute;
       inset: 0;
@@ -2851,21 +2810,77 @@
       margin-top: -2px;
     }
 
-    /* Step 1 & 3：嵌入式 21.5" 哑光黑触控屏悬浮于 Flow kf1_monitor.jpg 奶油原木内壁与丝绒帘幕之间 */
+    /* Step 1 & 3：真正嵌进 kf1_monitor.jpg 真实 4:3 电脑黑屏内框里操作（顶部露出镜头柔光灯、底部露出出片槽） */
+    body[data-ui="booth"] .device-shell.is-monitor #flowScene1 {
+      transform: scale(1.48);
+      transform-origin: 50% 48%;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .kiosk-hw-top {
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
     body[data-ui="booth"] .device-shell.is-monitor .screen-frame {
-      margin: 4px 12px 14px;
-      border-radius: 13px;
-      border: 4px solid #141210;
-      background: rgba(15, 14, 15, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow:
-        inset 0 0 0 1px rgba(246, 232, 206, 0.12),
-        0 18px 46px rgba(14, 10, 6, 0.56),
-        0 0 0 1px rgba(235, 214, 182, 0.36);
+      position: absolute;
+      left: var(--mon-left, 11%);
+      top: var(--mon-top, 31%);
+      width: var(--mon-w, 78%);
+      height: var(--mon-h, 38%);
+      margin: 0;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 248, 236, 0.16);
+      background: rgba(16, 15, 17, 0.94);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 246, 232, 0.10);
+      z-index: 12;
     }
     body[data-ui="booth"] .device-shell.is-monitor .booth-screen-bg {
-      opacity: 0.72;
+      opacity: 0.28;
+    }
+    /* 紧凑适配嵌入 4:3 电脑屏幕的挑框与选滤镜界面 */
+    body[data-ui="booth"] .device-shell.is-monitor .top-bar {
+      padding: 4px 8px 2px;
+      min-height: 28px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .step-header {
+      padding: 2px 10px 4px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .step-h1 {
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .step-h2 {
+      display: none;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .frame-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px 8px 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .frame-card {
+      padding: 4px;
+      border-radius: 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .frame-card .fc-name {
+      font-size: 10px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .filter-stage {
+      padding: 2px 8px 4px;
+      gap: 6px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .filter-preview-wrap {
+      max-height: 46%;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .bottom-bar {
+      padding: 6px 8px;
+    }
+    body[data-ui="booth"] .device-shell.is-monitor .btn-next {
+      height: 34px;
+      font-size: 12.5px;
+      border-radius: 9px;
     }
 
     /* Step 2：透出 Flow kf2_camera.jpg 双侧竖条柔光灯与中央环形补光镜头 */
@@ -3018,6 +3033,19 @@
       color: #fffaf0;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56);
     }
+    /* Flow 实拍掉落视频激活时：彻底隐藏 2D 叠加纸片与模拟装饰，避免与真实金属取片槽分层穿帮 */
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) {
+      cursor: pointer;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .print-drop-card,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .pickup-head,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .pickup-tray-lip,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .pickup-tray-back,
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .pickup-tray-shadow {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
 
     /* Step 4 拿起后（phase-picked）：平滑抬升为全幅高清展台展示「✨ 塑封打卡 / 纯净原图 / 暗调实景」 */
     body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.phase-picked {
@@ -3117,7 +3145,9 @@
         <div class="flow-scene-layer active" id="flowScene0" data-kf="kf0_street"></div>
         <div class="flow-scene-layer" id="flowScene1" data-kf="kf1_monitor"></div>
         <div class="flow-scene-layer" id="flowScene2" data-kf="kf2_camera"></div>
-        <div class="flow-scene-layer" id="flowScene4" data-kf="kf4_dispenser"></div>
+        <div class="flow-scene-layer" id="flowScene4" data-kf="kf4_dispenser">
+          <video id="flowDropVideo" muted playsinline webkit-playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.2s ease;pointer-events:none;"></video>
+        </div>
         <div class="flow-scene-scrim" id="flowSceneScrim"></div>
       </div>
 
@@ -3582,14 +3612,6 @@
           <video class="pov-video" id="povVid_t10_exit" data-clip="t10_exit.mp4" muted playsinline webkit-playsinline preload="auto"></video>
           <video class="pov-video" id="povVid_t21_monitor" data-clip="t21_monitor.mp4" muted playsinline webkit-playsinline preload="auto"></video>
           <video class="pov-video" id="povVid_t43_monitor" data-clip="t43_monitor.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-        </div>
-        <div class="pov-screen-mirror" id="povScreenMirror" aria-hidden="true">
-          <img class="pov-mirror-img" id="povMirrorImg" alt="" />
-          <div class="pov-mirror-hud">
-            <span id="povMirrorTag">FRAME / 04</span>
-            <span id="povMirrorSub">READY</span>
-          </div>
-          <div class="pov-mirror-glare"></div>
         </div>
         <div class="pov-curtain-veil"></div>
         <div class="pov-strobe-flash" id="povStrobeFlash"></div>
@@ -4441,7 +4463,35 @@
         if (el) el.classList.toggle('active', id === activeId);
       });
       ensurePovKeyframeLoaded(getStepKeyframeId(step));
+      if (step === 1 || step === 3) alignMonitorToFlowPhoto();
       if (step === 4) alignDispenserToFlowPhoto();
+      else hideFlowDropVideo();
+    }
+
+    function alignMonitorToFlowPhoto() {
+      if (!shellEl || uiMode !== 'booth') return;
+      const sRect = shellEl.getBoundingClientRect();
+      if (!sRect.width || !sRect.height) return;
+      // kf1_monitor.jpg (720x1280) 在 is-monitor 下做了 scale(1.48) @ origin(50%, 48%)
+      const baseScale = Math.max(sRect.width / 720, sRect.height / 1280);
+      const imgW = 720 * baseScale;
+      const imgH = 1280 * baseScale;
+      const imgLeft = (sRect.width - imgW) / 2;
+      const imgTop = (sRect.height - imgH) / 2;
+      const zoom = 1.48;
+      const ox = sRect.width * 0.50;
+      const oy = sRect.height * 0.48;
+      const mapX = (fx) => ox + (imgLeft + imgW * fx - ox) * zoom;
+      const mapY = (fy) => oy + (imgTop + imgH * fy - oy) * zoom;
+      // 真实 4:3 电脑黑屏内框归一化坐标：x: 0.232..0.768, y: 0.388..0.625
+      const x1 = Math.max(8, mapX(0.232));
+      const x2 = Math.min(sRect.width - 8, mapX(0.768));
+      const y1 = Math.max(48, mapY(0.388));
+      const y2 = Math.min(sRect.height - 16, mapY(0.625));
+      shellEl.style.setProperty('--mon-left', `${Math.round(x1)}px`);
+      shellEl.style.setProperty('--mon-top', `${Math.round(y1)}px`);
+      shellEl.style.setProperty('--mon-w', `${Math.round(x2 - x1)}px`);
+      shellEl.style.setProperty('--mon-h', `${Math.round(y2 - y1)}px`);
     }
 
     function alignDispenserToFlowPhoto() {
@@ -4621,6 +4671,13 @@
           });
           povPreloadQueue = orderedClips.slice(1);
           pumpPovPreloadQueue();
+          const dropVid = document.getElementById('flowDropVideo');
+          if (dropVid && !dropVid.dataset.loadedSrc && povAvailableFiles.has('t4_drop.mp4')) {
+            const dropUrl = `${DEMO_BASE}/transitions/t4_drop.mp4?t=${povManifestVer}`;
+            dropVid.dataset.loadedSrc = dropUrl;
+            dropVid.src = dropUrl;
+            dropVid.load();
+          }
         };
 
         if (orderedClips.length > 0 && orderedClips[0] === 't01_enter.mp4') {
@@ -4688,8 +4745,6 @@
         try { if (!v.paused) v.pause(); } catch (_e) {}
       });
       if (flash) flash.classList.remove('run');
-      const mirror = document.getElementById('povScreenMirror');
-      if (mirror) mirror.style.opacity = '0';
       if (skipPill) {
         skipPill.textContent = '轻触快进 ▸';
         skipPill.classList.remove('boosted');
@@ -4773,98 +4828,6 @@
       return null;
     }
 
-    const POV_SCREEN_RECTS = {
-      kf1: { x: 0.236, y: 0.391, w: 0.528, h: 0.232 },
-      kf2: { x: 0.036, y: 0.414, w: 0.928, h: 0.394 },
-      dispTop: { x: -0.04, y: -0.32, w: 1.08, h: 0.36 },
-      enterStart: { x: 0.32, y: 0.43, w: 0.36, h: 0.16 },
-    };
-
-    function setupPovScreenMirror(prevStep, nextStep, spec) {
-      const mirror = document.getElementById('povScreenMirror');
-      const imgEl = document.getElementById('povMirrorImg');
-      const tagEl = document.getElementById('povMirrorTag');
-      const subEl = document.getElementById('povMirrorSub');
-      if (!mirror || !imgEl) return;
-
-      let dataSrc = '';
-      try {
-        if (prevStep >= 2 && typeof exportCanvas !== 'undefined' && exportCanvas && exportCanvas.width > 0) {
-          if (typeof renderExportSurface === 'function') renderExportSurface(0.2);
-          dataSrc = exportCanvas.toDataURL('image/jpeg', 0.72);
-        } else if (typeof curFrame !== 'undefined' && curFrame && curFrame.isImageFrame && curFrame.src) {
-          dataSrc = curFrame.src;
-        }
-      } catch (_e) {}
-
-      if (dataSrc) {
-        imgEl.src = dataSrc;
-        imgEl.style.display = 'block';
-      } else {
-        imgEl.removeAttribute('src');
-        imgEl.style.display = 'none';
-      }
-      if (tagEl) tagEl.textContent = (typeof curFrame !== 'undefined' && curFrame && curFrame.code) ? curFrame.code : 'FRAME / 04';
-      const subMap = {
-        't01_enter.mp4': 'SELECT FRAME',
-        't12_camera.mp4': 'CAMERA READY',
-        't23_screen.mp4': 'FILTER & TONE',
-        't34_dispenser.mp4': 'PRINTING...',
-        't21_monitor.mp4': 'SELECT FRAME',
-        't43_monitor.mp4': 'FILTER & TONE',
-      };
-      if (subEl) subEl.textContent = subMap[spec.clip] || 'FRAME / 04';
-      updatePovScreenMirror(spec.clip, 0);
-    }
-
-    function updatePovScreenMirror(clip, progress) {
-      const mirror = document.getElementById('povScreenMirror');
-      if (!mirror || !shellEl) return;
-      const p = Math.max(0, Math.min(1, progress || 0));
-      const lerp = (a, b, t) => a + (b - a) * t;
-      const lerpRect = (r1, r2, t) => ({
-        x: lerp(r1.x, r2.x, t), y: lerp(r1.y, r2.y, t),
-        w: lerp(r1.w, r2.w, t), h: lerp(r1.h, r2.h, t),
-      });
-
-      let rect = null;
-      let op = 0;
-      if (clip === 't12_camera.mp4') {
-        rect = lerpRect(POV_SCREEN_RECTS.kf1, POV_SCREEN_RECTS.kf2, p);
-        op = 0.94;
-      } else if (clip === 't23_screen.mp4' || clip === 't21_monitor.mp4') {
-        rect = lerpRect(POV_SCREEN_RECTS.kf2, POV_SCREEN_RECTS.kf1, p);
-        op = 0.94;
-      } else if (clip === 't34_dispenser.mp4') {
-        rect = lerpRect(POV_SCREEN_RECTS.kf1, POV_SCREEN_RECTS.dispTop, p);
-        op = p < 0.55 ? 0.94 : Math.max(0, 0.94 * (1 - (p - 0.55) / 0.35));
-      } else if (clip === 't43_monitor.mp4') {
-        rect = lerpRect(POV_SCREEN_RECTS.dispTop, POV_SCREEN_RECTS.kf1, p);
-        op = p < 0.25 ? 0 : Math.min(0.94, ((p - 0.25) / 0.35) * 0.94);
-      } else if (clip === 't01_enter.mp4') {
-        const t = Math.max(0, Math.min(1, (p - 0.42) / 0.58));
-        rect = lerpRect(POV_SCREEN_RECTS.enterStart, POV_SCREEN_RECTS.kf1, t);
-        op = p < 0.42 ? 0 : Math.min(0.92, t * 1.15);
-      }
-
-      if (!rect || op <= 0.01) {
-        mirror.style.opacity = '0';
-        return;
-      }
-      const sRect = shellEl.getBoundingClientRect();
-      if (!sRect.width || !sRect.height) return;
-      const scale = Math.max(sRect.width / 720, sRect.height / 1280);
-      const imgW = 720 * scale;
-      const imgH = 1280 * scale;
-      const imgLeft = (sRect.width - imgW) / 2;
-      const imgTop = (sRect.height - imgH) / 2;
-      mirror.style.left = `${(imgLeft + imgW * rect.x).toFixed(1)}px`;
-      mirror.style.top = `${(imgTop + imgH * rect.y).toFixed(1)}px`;
-      mirror.style.width = `${(imgW * rect.w).toFixed(1)}px`;
-      mirror.style.height = `${(imgH * rect.h).toFixed(1)}px`;
-      mirror.style.opacity = op.toFixed(3);
-    }
-
     function runPovTransition(prevStep, nextStep, fromEl, toEl, cascade) {
       const stage = document.getElementById('povTransitionStage');
       const kfFromEl = document.getElementById('povKfFrom');
@@ -4879,7 +4842,6 @@
       const spec = getPovSpec(prevStep, nextStep);
       applyPovKeyframeLayer(kfFromEl, spec.fromKf);
       applyPovKeyframeLayer(kfToEl, spec.toKf);
-      setupPovScreenMirror(prevStep, nextStep, spec);
 
       let swappedScreen = false;
       const commitUnderlyingScreen = () => {
@@ -4996,9 +4958,6 @@
       const checkProgress = () => {
         if (fellBack || dissolved || completed || povActiveVideo !== vid) return;
         if (vid.currentTime > 0.02 && !vid.classList.contains('playing')) revealVideo();
-        if (isFinite(vid.duration) && vid.duration > 0.1) {
-          updatePovScreenMirror(spec.clip, vid.currentTime / vid.duration);
-        }
         if (isFinite(vid.duration) && vid.duration > 0.35 && (vid.duration - vid.currentTime) <= 0.18) {
           finishTransition(false);
           return;
@@ -7066,6 +7025,15 @@
       printTimers = [];
     }
 
+    function hideFlowDropVideo() {
+      const dropVid = document.getElementById('flowDropVideo');
+      if (!dropVid) return;
+      dropVid.onended = null;
+      dropVid.onerror = null;
+      try { dropVid.pause(); } catch {}
+      dropVid.style.opacity = '0';
+    }
+
     function pickUpPrintedPhoto(force = false, switchToSleeve = true) {
       if (uiMode !== 'booth' || printPicked) return;
       const bay = document.getElementById('pickupBay');
@@ -7076,7 +7044,8 @@
       if (!force && !bay.classList.contains('phase-rest')) return;
       if (force) clearPrintTimers();
       printPicked = true;
-      bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest');
+      hideFlowDropVideo();
+      bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'using-flow-drop');
       bay.classList.add('phase-picked');
       if (progWrap) progWrap.classList.add('done-picked');
       if (switchToSleeve) setExportMode('sleeve', false);
@@ -7088,6 +7057,7 @@
     async function triggerPrintEject() {
       clearPrintTimers();
       printPicked = false;
+      hideFlowDropVideo();
       await ensureFrameImg(curFrame);
       const bay = document.getElementById('pickupBay');
       const wrap = document.getElementById('ejectWrap');
@@ -7101,7 +7071,7 @@
       const dispTxt = document.getElementById('dispenserTxt');
       const lipTxt = document.getElementById('trayLipTxt');
 
-      if (bay) bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'phase-picked');
+      if (bay) bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'phase-picked', 'using-flow-drop');
       if (progWrap) progWrap.classList.remove('done-picked');
       if (uiMode === 'booth') setExportMode('clean', false);
       wrap.classList.remove('ejected');
@@ -7128,6 +7098,65 @@
           disp.classList.add('ready'); dispTxt.textContent = '▼ TAKE YOUR PHOTO ▼';
           updateHardwareStatus(); playPrintChime();
         }, 1280));
+        return;
+      }
+
+      // 优先播放 Flow 实拍金属出片槽掉落视频（t4_drop.mp4，100% 同图层物理光影与尺寸）
+      const dropVid = document.getElementById('flowDropVideo');
+      const canUseFlowDrop = Boolean(dropVid && povAvailableFiles.has('t4_drop.mp4'));
+      if (canUseFlowDrop) {
+        alignDispenserToFlowPhoto();
+        if (bay) bay.classList.add('using-flow-drop', 'phase-feed');
+        const dropUrl = `${DEMO_BASE}/transitions/t4_drop.mp4?t=${povManifestVer}`;
+        if (dropVid.dataset.loadedSrc !== dropUrl) {
+          dropVid.dataset.loadedSrc = dropUrl;
+          dropVid.src = dropUrl;
+          dropVid.load();
+        }
+        status.textContent = 'PRINTING... 正在热升华出纸';
+        if (pSub) pSub.textContent = '相纸正从出片口滑落至下方金属取片槽';
+        playPrintWhir();
+
+        let settled = false;
+        const markDropRest = () => {
+          if (settled || printPicked) return;
+          settled = true;
+          bar.style.width = '100%';
+          slot.classList.remove('glow', 'snip');
+          if (bay) {
+            bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop');
+            bay.classList.add('phase-rest');
+          }
+          status.textContent = '已掉入取片槽 · 点击拿起翻面查看 ✦';
+          if (pSub) pSub.textContent = '点击下方金属槽中的照片即可拿起预览与保存';
+          disp.classList.add('ready');
+          dispTxt.textContent = '▼ TAKE YOUR PHOTO ▼';
+          updateHardwareStatus();
+          playPrintChime();
+        };
+
+        dropVid.onended = markDropRest;
+        dropVid.onerror = () => {
+          if (!settled) {
+            hideFlowDropVideo();
+            if (bay) bay.classList.remove('using-flow-drop');
+            markDropRest();
+          }
+        };
+        try { dropVid.currentTime = 0; } catch {}
+        dropVid.style.opacity = '1';
+        const p = dropVid.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            // 移动端偶发自动播放限制时直接兜底展示点击拿起
+            markDropRest();
+          });
+        }
+
+        printTimers.push(setTimeout(() => { bar.style.width = '45%'; status.textContent = '热升华步进出纸 · 45%'; }, 420));
+        printTimers.push(setTimeout(() => { bar.style.width = '85%'; status.textContent = '咔嗒 · 切纸完成！'; playPaperCut(); }, 1350));
+        printTimers.push(setTimeout(() => { status.textContent = '照片掉入取片槽中...'; playPaperDrop(); }, 1880));
+        printTimers.push(setTimeout(markDropRest, 2950));
         return;
       }
 
@@ -7409,6 +7438,11 @@
     };
     document.getElementById('btnPickupPhoto').onclick = () => pickUpPrintedPhoto(false, true);
     document.getElementById('pickupTrayLip').onclick = () => pickUpPrintedPhoto(false, true);
+    document.getElementById('pickupBay').onclick = (e) => {
+      if (!printPicked && e.target && !e.target.closest('button')) {
+        pickUpPrintedPhoto(false, true);
+      }
+    };
     document.getElementById('printDropCard').onclick = () => {
       if (!printPicked) {
         pickUpPrintedPhoto(false, true);
@@ -7456,6 +7490,7 @@
       }
     }, { passive: true });
     window.addEventListener('resize', () => {
+      if ((curStep === 1 || curStep === 3) && uiMode === 'booth') alignMonitorToFlowPhoto();
       if (curStep === 4 && uiMode === 'booth') alignDispenserToFlowPhoto();
     }, { passive: true });
     document.getElementById('screen0').addEventListener('click', (e) => {

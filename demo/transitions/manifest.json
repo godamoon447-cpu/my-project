@@ -1,7 +1,7 @@
 {
   "project": "FRAME04_POV",
-  "version": "2026-12-23-cream-inline-v5-livescreen",
-  "generatedAt": "2026-12-23T15:24:53.621Z",
+  "version": "2026-12-23-cream-inline-v6-realdrop",
+  "generatedAt": "2026-12-23T15:38:30.221Z",
   "creditsUsed": {
     "keyframes": 0,
     "videos": 18,
@@ -225,6 +225,10 @@
       "duration": 3,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr-v4"
+    },
+    "t4_drop.mp4": {
+      "bytes": 154181,
+      "duration": 3
     }
   }
 }
