@@ -1,7 +1,7 @@
 {
   "project": "FRAME04_POV",
-  "version": "2026-12-23-cream-inline-v4-singleframe",
-  "generatedAt": "2026-12-23T15:12:09.851Z",
+  "version": "2026-12-23-cream-inline-v5-livescreen",
+  "generatedAt": "2026-12-23T15:24:53.621Z",
   "creditsUsed": {
     "keyframes": 0,
     "videos": 18,
@@ -39,7 +39,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 23384,
+      "bytes": 28235,
       "source": "flow-v4-singleframe-tail-720p"
     },
     {
@@ -67,8 +67,8 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 266785,
-      "duration": 3,
+      "bytes": 162228,
+      "duration": 1.75,
       "faststart": true,
       "source": "flow-omni-1.2-flash-720p-v4"
     },
@@ -87,8 +87,8 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 286083,
-      "duration": 3,
+      "bytes": 175898,
+      "duration": 1.75,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr-v4"
     },
@@ -107,8 +107,8 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 286083,
-      "duration": 3,
+      "bytes": 175898,
+      "duration": 1.75,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr-v4"
     },
@@ -145,7 +145,7 @@
       "type": "image/jpeg",
       "width": 720,
       "height": 1280,
-      "bytes": 23384,
+      "bytes": 28235,
       "source": "flow-v4-singleframe-tail-720p"
     },
     "kf4_dispenser.jpg": {
@@ -171,8 +171,8 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 266785,
-      "duration": 3,
+      "bytes": 162228,
+      "duration": 1.75,
       "faststart": true,
       "source": "flow-omni-1.2-flash-720p-v4"
     },
@@ -191,8 +191,8 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 286083,
-      "duration": 3,
+      "bytes": 175898,
+      "duration": 1.75,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr-v4"
     },
@@ -211,8 +211,8 @@
       "type": "video/mp4",
       "width": 720,
       "height": 1280,
-      "bytes": 286083,
-      "duration": 3,
+      "bytes": 175898,
+      "duration": 1.75,
       "faststart": true,
       "source": "ffmpeg-reverse-0cr-v4"
     },
