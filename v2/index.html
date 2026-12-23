@@ -13,6 +13,7 @@ window.BOOTH_SCENES = {
   streetBg: "",
   interiorBg: ""
 };
+
 </script>
   <style>
     :root {
@@ -1061,6 +1062,234 @@ window.BOOTH_SCENES = {
     @keyframes modeBlink { 0% { opacity: 0.65; } 100% { opacity: 0; } }
     .fx-mode.run { animation: modeBlink 0.32s ease-out forwards; }
 
+    /* ==================== 6. 第一人称无手 POV 实景视频 / 光学关键帧转场舞台 ==================== */
+    .pov-transition-stage {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      z-index: 68;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      background: #0b0d12;
+      transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.16s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pov-transition-stage.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .pov-transition-stage.dissolving {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s ease;
+    }
+    .pov-transition-stage.fast-dissolving {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.20s ease-out, visibility 0.20s ease-out;
+    }
+    .pov-kf-layer {
+      position: absolute;
+      inset: -5%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      will-change: transform, opacity, filter;
+      pointer-events: none;
+    }
+    /* 四张关键帧的零延迟建筑级程序化底色（JPG 就绪前亦绝不黑屏闪烁） */
+    .pov-kf-layer[data-kf="kf0_street"] {
+      background-color: #12151d;
+      background-image:
+        radial-gradient(ellipse 46% 36% at 50% 45%, rgba(245, 238, 226, 0.22) 0%, rgba(44, 48, 58, 0.38) 52%, transparent 78%),
+        linear-gradient(180deg, #10131a 0%, #1c202a 48%, #252934 68%, #101217 100%);
+    }
+    .pov-kf-layer[data-kf="kf1_monitor"] {
+      background-color: #14161b;
+      background-image:
+        radial-gradient(ellipse 68% 54% at 50% 48%, #0d0f13 0%, #12141a 56%, #b8b7b3 58%, #d7d6d2 78%, #959490 100%);
+    }
+    .pov-kf-layer[data-kf="kf2_camera"] {
+      background-color: #c8c7c3;
+      background-image:
+        radial-gradient(circle at 50% 44%, #090c14 0%, #1b273a 9%, #fffdf8 13%, #fff6e6 21%, rgba(255,248,236,0.35) 32%, transparent 48%),
+        linear-gradient(180deg, #bdbcb8 0%, #dfdedb 46%, #c6c5c1 100%);
+    }
+    .pov-kf-layer[data-kf="kf4_dispenser"] {
+      background-color: #cfceca;
+      background-image:
+        linear-gradient(180deg, #dad9d5 0%, #c8c6c1 38%, #131315 41%, #232220 46%, #d5d3ce 50%, #bcbab5 84%, #9e9c97 100%);
+    }
+    .pov-kf-layer.from { z-index: 1; opacity: 1; }
+    .pov-kf-layer.to   { z-index: 2; opacity: 0; }
+
+    .pov-video-pool {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .pov-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.10s ease;
+    }
+    .pov-video.playing {
+      opacity: 1;
+    }
+    .pov-strobe-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, rgba(255, 251, 244, 0.94) 62%, rgba(255, 248, 236, 0.82) 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes povStrobeBurst {
+      0%   { opacity: 0; }
+      14%  { opacity: 0.94; }
+      42%  { opacity: 0.28; }
+      100% { opacity: 0; }
+    }
+    .pov-strobe-flash.run {
+      animation: povStrobeBurst 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .pov-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(ellipse 84% 86% at 50% 50%, rgba(10, 12, 16, 0) 56%, rgba(8, 10, 14, 0.44) 100%);
+    }
+    .pov-curtain-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pov-curtain-veil::before,
+    .pov-curtain-veil::after {
+      content: "";
+      width: 48%;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, #1e2128 0px, #2f333d 14px, #191c22 28px);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.72);
+    }
+    @keyframes povCurtainPart {
+      0%   { opacity: 0.86; transform: scaleX(1); }
+      25%  { opacity: 0.92; }
+      100% { opacity: 0; transform: scaleX(1.65); }
+    }
+    @keyframes povCurtainDraw {
+      0%   { opacity: 0; transform: scaleX(1.55); }
+      42%  { opacity: 0.84; transform: scaleX(1.04); }
+      100% { opacity: 0; transform: scaleX(1.18); }
+    }
+    .pov-transition-stage.opt-dolly-in .pov-curtain-veil {
+      animation: povCurtainPart 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .pov-transition-stage.opt-dolly-out .pov-curtain-veil {
+      animation: povCurtainDraw 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 900ms 第一人称光学关键帧推进 / 俯仰摇镜动效（无逆向 MP4 或离线单文件时零断切兜底） */
+    @keyframes povOptDollyInFrom {
+      0%   { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+      35%  { opacity: 0.92; transform: scale(1.14) translateY(-4px); filter: blur(1.5px); }
+      100% { opacity: 0; transform: scale(1.36) translateY(2px); filter: blur(6px); }
+    }
+    @keyframes povOptDollyInTo {
+      0%   { opacity: 0; transform: scale(0.88) translateY(6px); filter: blur(6px); }
+      32%  { opacity: 0.38; }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+    }
+    @keyframes povOptDollyOutFrom {
+      0%   { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(0.78) translateY(4px); filter: blur(5px); }
+    }
+    @keyframes povOptDollyOutTo {
+      0%   { opacity: 0; transform: scale(1.24) translateY(-4px); filter: blur(6px); }
+      30%  { opacity: 0.42; }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+    }
+    @keyframes povOptTiltUpFrom {
+      0%   { opacity: 1; transform: translateY(0%) scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: translateY(24%) scale(1.04); filter: blur(5px); }
+    }
+    @keyframes povOptTiltUpTo {
+      0%   { opacity: 0; transform: translateY(-24%) scale(1.05); filter: blur(5px); }
+      28%  { opacity: 0.42; }
+      100% { opacity: 1; transform: translateY(0%) scale(1); filter: blur(0px); }
+    }
+    @keyframes povOptTiltDownFrom {
+      0%   { opacity: 1; transform: translateY(0%) scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: translateY(-24%) scale(1.04); filter: blur(5px); }
+    }
+    @keyframes povOptTiltDownTo {
+      0%   { opacity: 0; transform: translateY(24%) scale(1.05); filter: blur(5px); }
+      28%  { opacity: 0.42; }
+      100% { opacity: 1; transform: translateY(0%) scale(1); filter: blur(0px); }
+    }
+    @keyframes povOptRackFocusFrom {
+      0%   { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(1.05); filter: blur(8px); }
+    }
+    @keyframes povOptRackFocusTo {
+      0%   { opacity: 0; transform: scale(0.96); filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+    }
+
+    .pov-transition-stage.opt-dolly-in .pov-kf-layer.from  { animation: povOptDollyInFrom 0.88s cubic-bezier(0.26, 0.08, 0.25, 1) forwards; }
+    .pov-transition-stage.opt-dolly-in .pov-kf-layer.to    { animation: povOptDollyInTo   0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pov-transition-stage.opt-dolly-out .pov-kf-layer.from { animation: povOptDollyOutFrom 0.88s cubic-bezier(0.26, 0.08, 0.25, 1) forwards; }
+    .pov-transition-stage.opt-dolly-out .pov-kf-layer.to   { animation: povOptDollyOutTo   0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pov-transition-stage.opt-tilt-up .pov-kf-layer.from   { animation: povOptTiltUpFrom  0.86s cubic-bezier(0.26, 0.08, 0.25, 1) forwards; }
+    .pov-transition-stage.opt-tilt-up .pov-kf-layer.to     { animation: povOptTiltUpTo    0.86s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pov-transition-stage.opt-tilt-down .pov-kf-layer.from { animation: povOptTiltDownFrom 0.86s cubic-bezier(0.26, 0.08, 0.25, 1) forwards; }
+    .pov-transition-stage.opt-tilt-down .pov-kf-layer.to   { animation: povOptTiltDownTo   0.86s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pov-transition-stage.opt-rack .pov-kf-layer.from      { animation: povOptRackFocusFrom 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pov-transition-stage.opt-rack .pov-kf-layer.to        { animation: povOptRackFocusTo   0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .pov-skip-pill {
+      position: absolute;
+      right: 14px;
+      bottom: 18px;
+      z-index: 7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(14, 16, 22, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: rgba(250, 248, 244, 0.92);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .pov-skip-pill:active,
+    .pov-skip-pill.boosted {
+      transform: scale(0.95);
+      background: rgba(246, 245, 241, 0.92);
+      color: #12141a;
+      border-color: #ffffff;
+    }
+
     /* ==================== STEP 0: 欢迎屏（零人像极简双条 + 严格二选一） ==================== */
     .welcome-wrap {
       flex: 1; padding: 12px 22px 24px;
@@ -1838,27 +2067,44 @@ window.BOOTH_SCENES = {
       padding: 4px 18px 8px; position: relative; overflow: hidden;
     }
     .export-mode-tabs {
-      display: flex; gap: 5px; margin-bottom: 8px; flex-shrink: 0;
+      display: flex; gap: 3px; margin-bottom: 8px; flex-shrink: 0;
       background: var(--glass); border: 1px solid var(--border);
       padding: 3px; border-radius: 999px;
+      max-width: 100%;
     }
     body[data-ui="booth"] .export-mode-tabs {
       background: #ffffff; border: 1.5px solid #181a20; border-radius: 12px;
     }
     .em-tab {
-      padding: 5px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
       color: var(--muted); cursor: pointer; border: none; background: transparent;
+      white-space: nowrap; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
     .em-tab.active { background: var(--cream); color: var(--ink); }
-    body[data-ui="booth"] .em-tab { color: rgba(24,26,32,0.62); border-radius: 9px; }
+    .em-tab.sleeve-pill { color: #f5dfc0; }
+    .em-tab.sleeve-pill.active {
+      background: linear-gradient(135deg, #fffaf2 0%, #f3e4ca 100%);
+      color: #14161d;
+      box-shadow: 0 2px 10px rgba(222, 194, 149, 0.34);
+    }
+    body[data-ui="booth"] .em-tab { color: rgba(24,26,32,0.64); border-radius: 9px; }
+    body[data-ui="booth"] .em-tab.sleeve-pill { color: #6e4e1e; }
     body[data-ui="booth"] .em-tab.active { background: #181a20; color: #ffffff; }
+    body[data-ui="booth"] .em-tab.sleeve-pill.active {
+      background: linear-gradient(135deg, #1b1e26 0%, #2b2620 100%);
+      color: #f9e8c8;
+      box-shadow: 0 2px 10px rgba(20, 21, 24, 0.24);
+    }
 
     /* 打印进度条 */
     .print-progress-wrap {
       width: 236px; height: 5px; border-radius: 999px;
       background: rgba(255,255,255,0.14); overflow: hidden;
       margin-bottom: 8px; flex-shrink: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.32s ease, height 0.32s ease, margin-bottom 0.32s ease;
+    }
+    .print-progress-wrap.done-picked {
+      opacity: 0; height: 0; margin-bottom: 0;
     }
     body[data-ui="booth"] .print-progress-wrap { background: rgba(24,26,32,0.14); }
     .print-progress-bar {
@@ -2494,16 +2740,10 @@ window.BOOTH_SCENES = {
             <span class="step-indicator" id="stepText">FRAME/04</span>
           </div>
           <div class="wx-capsule"><span>···</span><span class="div"></span><span>⊙</span></div>
-          <button class="booth-home-pill" id="btnBoothHome">⌂ 首页</button>
+          <button class="booth-home-pill" id="btnBoothHome">⌂ 街景入口</button>
         </div>
 
-        <!-- 线下机台 4 步进度指示条 -->
-        <div class="kiosk-stepper" id="kioskStepper">
-          <div class="ks-item" data-s="1">01 选框</div>
-          <div class="ks-item" data-s="2">02 拍摄</div>
-          <div class="ks-item" data-s="3">03 滤镜</div>
-          <div class="ks-item" data-s="4">04 取片</div>
-        </div>
+        <div class="kiosk-stepper" id="kioskStepper" aria-hidden="true"></div>
 
         <div class="toast" id="toast">已复制</div>
 
@@ -2569,14 +2809,13 @@ window.BOOTH_SCENES = {
             </div>
           </section>
 
-          <!-- ============ SCREEN 1: 第一步 · 选相框 ============ -->
+          <!-- ============ SCREEN 1: 选相框 ============ -->
           <section class="screen" id="screen1">
             <div class="step-header">
               <div class="step-h1" id="step1Title">挑选相框</div>
               <div class="step-h2" id="step1Sub">按系列浏览</div>
             </div>
             <div class="series-filter-rail" id="seriesFilterRail"></div>
-            <div class="count-filter-rail" id="countFilterRail"></div>
             <div class="frame-grid" id="frameGrid"></div>
             <div class="bottom-bar">
               <label class="btn-ghost-sm" for="frameImgPicker" style="display:inline-flex;align-items:center;" title="支持直接多选相框 JPG 自动识别纯白槽位">＋ 导入相框</label>
@@ -2585,10 +2824,10 @@ window.BOOTH_SCENES = {
             </div>
           </section>
 
-          <!-- ============ SCREEN 2: 第二步 · 选照片 / 拍照 / 自由选位接力 ============ -->
+          <!-- ============ SCREEN 2: 选照片 / 拍照 / 自由选位接力 ============ -->
           <section class="screen" id="screen2">
             <div class="step-header">
-              <div class="step-h1" id="step2Title">第二步 · 放入照片或现场拍</div>
+              <div class="step-h1" id="step2Title">准备拍摄</div>
               <div class="step-h2" id="step2Sub">支持相册选 1–9 张照片，或开柔光补光灯现场拍</div>
             </div>
 
@@ -2653,11 +2892,11 @@ window.BOOTH_SCENES = {
 
             <div class="bottom-bar">
               <button class="btn-ghost-sm" id="btnSecondaryStep2">跳过 · 预览空框</button>
-              <button class="btn-next" id="step2Next">下一步 · 选滤镜与动效 →</button>
+              <button class="btn-next" id="step2Next">下一步 · 选滤镜 →</button>
             </div>
           </section>
 
-          <!-- ============ SCREEN 3: 第三步 · 滤镜 / 相框动效 / 贴纸 ============ -->
+          <!-- ============ SCREEN 3: 滤镜 / 相框动效 / 贴纸 ============ -->
           <section class="screen" id="screen3">
             <div class="studio-canvas-wrap">
               <canvas id="mainCanvas"></canvas>
@@ -2686,7 +2925,7 @@ window.BOOTH_SCENES = {
                   <button class="tab-pill" data-tab="motion">动效</button>
                   <button class="tab-pill" data-tab="sticker">印记</button>
                 </div>
-                <button class="btn-print-go" id="step3Next">开始打印</button>
+                <button class="btn-print-go" id="step3Next">开始打印 · 取片 →</button>
               </div>
 
               <div id="tabFilter"><div class="orb-scroll" id="filterOrbs"></div></div>
@@ -2699,17 +2938,18 @@ window.BOOTH_SCENES = {
             </div>
           </section>
 
-          <!-- ============ SCREEN 4: 第四步 · 热升华出片 → 自然掉落取片框 & 导出 ============ -->
+          <!-- ============ SCREEN 4: 热升华出片 → 自然掉落取片框 & 塑封打卡导出 ============ -->
           <section class="screen" id="screen4">
             <div class="step-header" style="text-align:center; padding-bottom:2px;">
               <div class="step-h1" id="printStatus">正在热升华打印...</div>
-              <div class="step-h2" id="printSub">请准备好手机，掉落后点击照片即可拿起保存</div>
+              <div class="step-h2" id="printSub">请准备好手机，掉落后点击照片即可拿起体验塑封打卡</div>
             </div>
 
-            <div class="print-stage">
+            <div class="print-stage" id="dispenserWell">
               <div class="export-mode-tabs">
-                <button class="em-tab active" id="emClean">高清原图</button>
-                <button class="em-tab" id="emTable">暗桌实景</button>
+                <button class="em-tab sleeve-pill" id="emSleeve">✨ 塑封打卡</button>
+                <button class="em-tab active" id="emClean">纯净原图</button>
+                <button class="em-tab" id="emTable">暗调实景</button>
                 <button class="em-tab replay" id="btnReplayPrint" title="重播打印与掉落动画">↺ 重播</button>
               </div>
               <div class="print-progress-wrap" id="printProgWrap">
@@ -2738,7 +2978,7 @@ window.BOOTH_SCENES = {
               <button class="btn-save-main" id="btnSavePng">保存高清图片 (PNG)</button>
               <div class="sub-action-row">
                 <button class="btn-soft" id="btnRecordMotion">录制 3 秒动效视频</button>
-                <button class="btn-soft" id="btnRestart">再拍一组</button>
+                <button class="btn-soft" id="btnRestart">再拍一张</button>
               </div>
             </div>
           </section>
@@ -2788,11 +3028,31 @@ window.BOOTH_SCENES = {
         </div>
         <span class="coin-badge">BOOTH 04</span>
       </div>
+
+      <!-- 第一人称无手 Flow POV 实景视频 / 光学关键帧转场层 -->
+      <div class="pov-transition-stage" id="povTransitionStage" aria-hidden="true">
+        <div class="pov-kf-layer from" id="povKfFrom" data-kf="kf0_street"></div>
+        <div class="pov-kf-layer to" id="povKfTo" data-kf="kf1_monitor"></div>
+        <div class="pov-video-pool" id="povVideoPool">
+          <video class="pov-video" id="povVid_t01_enter" data-clip="t01_enter.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+          <video class="pov-video" id="povVid_t12_camera" data-clip="t12_camera.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+          <video class="pov-video" id="povVid_t23_screen" data-clip="t23_screen.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+          <video class="pov-video" id="povVid_t34_dispenser" data-clip="t34_dispenser.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+          <video class="pov-video" id="povVid_t10_exit" data-clip="t10_exit.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+          <video class="pov-video" id="povVid_t21_monitor" data-clip="t21_monitor.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+          <video class="pov-video" id="povVid_t43_monitor" data-clip="t43_monitor.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+        </div>
+        <div class="pov-curtain-veil"></div>
+        <div class="pov-strobe-flash" id="povStrobeFlash"></div>
+        <div class="pov-vignette"></div>
+        <button type="button" class="pov-skip-pill" id="povSkipPill">轻触快进 ▸</button>
+      </div>
     </div>
   </div>
 
   <script>
     const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+    const DEMO_BASE = '../demo';
     const ASSETS = window.WINTER_ASSETS || {};
     let nextImgUid = 1;
 
@@ -2923,7 +3183,7 @@ window.BOOTH_SCENES = {
     let slotCache = new Map();
     let filteredImgCache = new Map();
     let cutoutCache = new Map();
-    let exportMode = 'clean';
+    let exportMode = 'clean'; // 'sleeve' | 'clean' | 'scene'
     let camStream = null;
     let camLightLevel = 0;
     let countdownTimer = null;
@@ -2936,6 +3196,24 @@ window.BOOTH_SCENES = {
     let lastRelayUrl = '';
     let lastInitKey = '';
     let toastTimer = null;
+
+    // 第一人称 Flow POV 转场与塑封打卡状态
+    const povAvailableFiles = new Set();
+    const povKeyframeUrls = {};
+    const povKeyframeImages = {};
+    const povVideoPool = new Map();
+    let povActiveFinish = null;
+    let povActiveVideo = null;
+    let povWatchdogTimer = null;
+    let povTimers = [];
+    let povRafId = 0;
+    let povFastForwarded = false;
+    let sleeveBgCache = null;
+    let sleeveBgDirty = true;
+    let sleevePointerX = 0;
+    let sleevePointerY = 0;
+    let sleeveTargetX = 0;
+    let sleeveTargetY = 0;
 
     const shellEl = document.getElementById('deviceShell');
     const mainCanvas = document.getElementById('mainCanvas');
@@ -3037,6 +3315,63 @@ window.BOOTH_SCENES = {
       playTone(86, 0.07, 'sine', 0.08, 0.02);
       playTone(162, 0.05, 'triangle', 0.05, 0.19);
     }
+    function playStudioLampCharge() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(246, now + 0.56);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.042, now + 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(now); osc.stop(now + 0.75);
+      playTone(820, 0.045, 'triangle', 0.04, 0.04);
+    }
+    function playStrobeDischarge() {
+      playShutter();
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime + 0.08;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1850, now);
+      osc.frequency.exponentialRampToValueAtTime(2950, now + 0.42);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.018, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(now); osc.stop(now + 0.48);
+    }
+    function playThermalPassWhir() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      // 3-pass 染料热升华（Y / M / C）微弱步进马达嗡鸣
+      [0.06, 0.48, 0.92].forEach((delay, idx) => {
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const flt = ac.createBiquadFilter();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(132 + idx * 11, now);
+        osc.frequency.linearRampToValueAtTime(148 + idx * 10, now + 0.32);
+        flt.type = 'lowpass';
+        flt.frequency.value = 390;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.024, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        osc.connect(flt); flt.connect(gain); gain.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.36);
+      });
+    }
+    function playServoTilt() {
+      playTone(210, 0.14, 'sine', 0.032, 0);
+      playTone(174, 0.18, 'triangle', 0.024, 0.08);
+    }
 
     // 触屏按压光圈涟漪（街角拍照亭模式）
     function spawnTouchRipple(x, y) {
@@ -3075,8 +3410,7 @@ window.BOOTH_SCENES = {
       setTimeout(() => el.classList.remove(cls), dur);
     }
 
-    function setUiMode(mode, silent = false) {
-      if (uiMode === mode) return;
+    function applyUiModeVisuals(mode, silent = false) {
       uiMode = mode;
       document.body.dataset.ui = mode;
       document.getElementById('modeMini').classList.toggle('active', mode === 'mini');
@@ -3089,10 +3423,10 @@ window.BOOTH_SCENES = {
       if (wSub) wSub.textContent =
         mode === 'booth' ? '推帘入亭 · 轻触开始' : '轻触开始你的冬日拍贴';
       document.getElementById('step3Next').textContent =
-        mode === 'booth' ? '开始打印' : '生成成片 ✦';
+        mode === 'booth' ? '开始打印 · 取片 →' : '生成成片 ✦';
       const pSub = document.getElementById('printSub');
       if (pSub) pSub.textContent =
-        mode === 'booth' ? '请准备好手机，掉落后点击照片即可拿起保存' : '可切到「暗桌实景」或录制 3 秒飘雪动效视频';
+        mode === 'booth' ? '请准备好手机，掉落后点击照片即可拿起体验塑封打卡' : '可切换「✨ 塑封打卡」「纯净原图」或「暗调实景」';
       shellEl.classList.toggle('is-street', mode === 'booth' && curStep === 0);
       shellEl.classList.toggle('is-inner', curStep > 0);
       shellEl.classList.toggle('is-monitor', mode === 'booth' && curStep >= 1 && curStep <= 3);
@@ -3109,13 +3443,17 @@ window.BOOTH_SCENES = {
         sfxEnabled = false;
         updateSfxBtn();
       }
-
-      if (!silent) {
-        triggerFx('fxMode', 'run', 340);
-        showToast(mode === 'booth' ? '已切换至「街角拍照亭」全流程动效（含音效）' : '已切换至「冬日小程序」极简版');
-        if (curStep === 4) triggerPrintEject();
-      }
       updateHardwareStatus();
+    }
+
+    function setUiMode(mode, silent = false) {
+      if (uiMode === mode) return;
+      if (silent) {
+        applyUiModeVisuals(mode, true);
+        return;
+      }
+      if (isTransitioning) return;
+      runPovModeTransition(mode);
     }
     document.getElementById('modeMini').onclick = () => setUiMode('mini');
     document.getElementById('modeBooth').onclick = () => setUiMode('booth');
@@ -3434,7 +3772,498 @@ window.BOOTH_SCENES = {
       streetTimers = [];
     }
 
-    function prepareStep(step, withCascade = false) {
+    // ==================== 第一人称 Flow POV 实景转场引擎（零手部 / 全按钮覆盖 / 离线光学兜底） ====================
+    const POV_OPT_CLASSES = ['opt-dolly-in', 'opt-dolly-out', 'opt-tilt-up', 'opt-tilt-down', 'opt-rack'];
+    const POV_CLIP_POSTER = {
+      't01_enter.mp4': 'kf0_street',
+      't12_camera.mp4': 'kf1_monitor',
+      't23_screen.mp4': 'kf2_camera',
+      't34_dispenser.mp4': 'kf1_monitor',
+      't10_exit.mp4': 'kf1_monitor',
+      't21_monitor.mp4': 'kf2_camera',
+      't43_monitor.mp4': 'kf4_dispenser',
+    };
+
+    function getStepKeyframeId(step) {
+      if (step === 0) return 'kf0_street';
+      if (step === 2) return 'kf2_camera';
+      if (step === 4) return 'kf4_dispenser';
+      return 'kf1_monitor';
+    }
+
+    function getPovKeyframeUrl(kfId) {
+      const inlineMap = window.POV_KEYFRAMES || {};
+      return inlineMap[kfId] || povKeyframeUrls[kfId] || '';
+    }
+
+    function applyPovKeyframeLayer(el, kfId) {
+      if (!el) return;
+      el.dataset.kf = kfId;
+      const url = getPovKeyframeUrl(kfId);
+      el.style.backgroundImage = url ? `url("${url}")` : '';
+    }
+
+    function collectTransitionFilenames(node, outSet) {
+      if (!node) return;
+      if (typeof node === 'string') {
+        const clean = node.split('?')[0].split('#')[0].split('/').pop();
+        if (clean && /\.(mp4|jpg|jpeg|webp)$/i.test(clean)) outSet.add(clean);
+        return;
+      }
+      if (Array.isArray(node)) {
+        node.forEach(item => collectTransitionFilenames(item, outSet));
+        return;
+      }
+      if (typeof node === 'object') {
+        Object.keys(node).forEach(k => {
+          if (/\.(mp4|jpg|jpeg|webp)$/i.test(k)) outSet.add(k.split('/').pop());
+          collectTransitionFilenames(node[k], outSet);
+        });
+      }
+    }
+
+    function registerPovKeyframe(kfId, url) {
+      if (!url) return;
+      povKeyframeUrls[kfId] = url;
+      loadImg(url, 1).then((im) => {
+        if (im) {
+          povKeyframeImages[kfId] = im;
+          if (kfId === 'kf0_street') sleeveBgDirty = true;
+        }
+      });
+    }
+
+    function initPovTransitions() {
+      document.querySelectorAll('#povVideoPool .pov-video').forEach(v => {
+        const clip = v.dataset.clip;
+        if (clip) {
+          v.muted = true;
+          v.defaultMuted = true;
+          v.playsInline = true;
+          v.setAttribute('playsinline', '');
+          v.setAttribute('webkit-playsinline', '');
+          povVideoPool.set(clip, v);
+        }
+      });
+
+      // 优先注册离线单文件内联关键帧（0 网络请求即可获得实景关键帧光学转场 & 塑封街景虚化）
+      const inlineKfs = window.POV_KEYFRAMES || {};
+      ['kf0_street', 'kf1_monitor', 'kf2_camera', 'kf4_dispenser'].forEach(kf => {
+        if (inlineKfs[kf]) registerPovKeyframe(kf, inlineKfs[kf]);
+      });
+
+      const wireFromManifest = (manifestData) => {
+        collectTransitionFilenames(manifestData, povAvailableFiles);
+        const ver = (manifestData && (manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
+          ? encodeURIComponent(String(manifestData.version || manifestData.generatedAt || manifestData.updatedAt))
+          : 'v1';
+
+        ['kf0_street', 'kf1_monitor', 'kf2_camera', 'kf4_dispenser'].forEach(kf => {
+          const fname = `${kf}.jpg`;
+          if (!povKeyframeUrls[kf] && povAvailableFiles.has(fname)) {
+            registerPovKeyframe(kf, `${DEMO_BASE}/transitions/${fname}?t=${ver}`);
+          }
+        });
+
+        const loadOrder = [
+          't01_enter.mp4',
+          't12_camera.mp4',
+          't23_screen.mp4',
+          't34_dispenser.mp4',
+          't10_exit.mp4',
+          't21_monitor.mp4',
+          't43_monitor.mp4',
+        ];
+        let stagger = 0;
+        loadOrder.forEach((clip) => {
+          if (!povAvailableFiles.has(clip)) return;
+          const v = povVideoPool.get(clip);
+          if (!v || v.dataset.loadedSrc) return;
+          const delay = stagger;
+          stagger += 160;
+          setTimeout(() => {
+            const posterKf = POV_CLIP_POSTER[clip];
+            const posterUrl = posterKf ? getPovKeyframeUrl(posterKf) : '';
+            if (posterUrl) v.poster = posterUrl;
+            const srcUrl = `${DEMO_BASE}/transitions/${clip}?t=${ver}`;
+            v.dataset.loadedSrc = srcUrl;
+            v.src = srcUrl;
+            try { v.load(); } catch (_e) {}
+          }, delay);
+        });
+      };
+
+      if (window.POV_MANIFEST) {
+        wireFromManifest(window.POV_MANIFEST);
+        return;
+      }
+      if (location.protocol === 'file:' || window.__FRAME04_SINGLE_FILE) return;
+
+      fetch(`${DEMO_BASE}/transitions/manifest.json`, { cache: 'no-cache' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => { if (data) wireFromManifest(data); })
+        .catch(() => {});
+    }
+
+    function clearPovTimers() {
+      povTimers.forEach(t => clearTimeout(t));
+      povTimers = [];
+      if (povWatchdogTimer) { clearTimeout(povWatchdogTimer); povWatchdogTimer = null; }
+      if (povRafId) { cancelAnimationFrame(povRafId); povRafId = 0; }
+    }
+
+    function resetPovStageVisuals() {
+      const stage = document.getElementById('povTransitionStage');
+      const flash = document.getElementById('povStrobeFlash');
+      const skipPill = document.getElementById('povSkipPill');
+      if (povActiveVideo) {
+        try { povActiveVideo.pause(); } catch (_e) {}
+        povActiveVideo.classList.remove('playing');
+        povActiveVideo.onended = null;
+        povActiveVideo.onerror = null;
+        povActiveVideo.onplaying = null;
+        povActiveVideo.ontimeupdate = null;
+        povActiveVideo = null;
+      }
+      povVideoPool.forEach(v => {
+        v.classList.remove('playing');
+        try { if (!v.paused) v.pause(); } catch (_e) {}
+      });
+      if (flash) flash.classList.remove('run');
+      if (skipPill) {
+        skipPill.textContent = '轻触快进 ▸';
+        skipPill.classList.remove('boosted');
+      }
+      if (stage) {
+        stage.classList.remove('active', 'dissolving', 'fast-dissolving', ...POV_OPT_CLASSES);
+        stage.setAttribute('aria-hidden', 'true');
+      }
+      povActiveFinish = null;
+      povFastForwarded = false;
+    }
+
+    function playPovSfx(sfx) {
+      if (sfx === 'enter') {
+        playFootsteps();
+        povTimers.push(setTimeout(() => playCurtainWhoosh(), 320));
+      } else if (sfx === 'exit') {
+        playCurtainWhoosh();
+        povTimers.push(setTimeout(() => playFootsteps(), 260));
+      } else if (sfx === 'camera') {
+        playStudioLampCharge();
+      } else if (sfx === 'strobe') {
+        playStrobeDischarge();
+      } else if (sfx === 'print-tilt') {
+        playThermalPassWhir();
+      } else if (sfx === 'tilt') {
+        playServoTilt();
+      }
+    }
+
+    function getPovSpec(prevStep, nextStep) {
+      if (prevStep === 0 && nextStep === 1) {
+        return { clip: 't01_enter.mp4', fromKf: 'kf0_street', toKf: 'kf1_monitor', optClass: 'opt-dolly-in', sfx: 'enter', rate: 1.0 };
+      }
+      if (prevStep === 1 && nextStep === 2) {
+        return { clip: 't12_camera.mp4', fromKf: 'kf1_monitor', toKf: 'kf2_camera', optClass: 'opt-tilt-up', sfx: 'camera', rate: 1.0, boostRing: true };
+      }
+      if (prevStep === 2 && nextStep === 3) {
+        return { clip: 't23_screen.mp4', fromKf: 'kf2_camera', toKf: 'kf1_monitor', optClass: 'opt-tilt-down', sfx: 'strobe', strobe: true, rate: 1.0 };
+      }
+      if (prevStep === 3 && nextStep === 4) {
+        return { clip: 't34_dispenser.mp4', fromKf: 'kf1_monitor', toKf: 'kf4_dispenser', optClass: 'opt-tilt-down', sfx: 'print-tilt', rate: 1.0 };
+      }
+      if (nextStep === 0 && prevStep > 0) {
+        return {
+          clip: 't10_exit.mp4',
+          fromKf: getStepKeyframeId(prevStep),
+          toKf: 'kf0_street',
+          optClass: 'opt-dolly-out',
+          sfx: 'exit',
+          rate: 1.12,
+        };
+      }
+      if (prevStep === 2 && nextStep === 1) {
+        return { clip: 't21_monitor.mp4', fromKf: 'kf2_camera', toKf: 'kf1_monitor', optClass: 'opt-tilt-down', sfx: 'tilt', rate: 1.18 };
+      }
+      if (prevStep === 3 && nextStep === 2) {
+        return { clip: 't32_camera.mp4', altClip: 't12_camera.mp4', fromKf: 'kf1_monitor', toKf: 'kf2_camera', optClass: 'opt-tilt-up', sfx: 'camera', rate: 1.32, boostRing: true };
+      }
+      if (prevStep === 4 && nextStep === 3) {
+        return { clip: 't43_monitor.mp4', fromKf: 'kf4_dispenser', toKf: 'kf1_monitor', optClass: 'opt-tilt-up', sfx: 'tilt', rate: 1.18 };
+      }
+      return {
+        clip: '',
+        fromKf: getStepKeyframeId(prevStep),
+        toKf: getStepKeyframeId(nextStep),
+        optClass: nextStep > prevStep ? 'opt-dolly-in' : 'opt-dolly-out',
+        sfx: nextStep > prevStep ? 'enter' : 'exit',
+        rate: 1.0,
+      };
+    }
+
+    function resolvePovVideo(spec) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+      const candidates = [spec.clip, spec.altClip].filter(Boolean);
+      for (const name of candidates) {
+        if (!povAvailableFiles.has(name)) continue;
+        const v = povVideoPool.get(name);
+        if (v && v.dataset.loadedSrc && !v.error) return v;
+      }
+      return null;
+    }
+
+    function runPovTransition(prevStep, nextStep, fromEl, toEl, cascade) {
+      const stage = document.getElementById('povTransitionStage');
+      const kfFromEl = document.getElementById('povKfFrom');
+      const kfToEl = document.getElementById('povKfTo');
+      const flashEl = document.getElementById('povStrobeFlash');
+      const skipPill = document.getElementById('povSkipPill');
+
+      clearPovTimers();
+      resetPovStageVisuals();
+      isTransitioning = true;
+
+      const spec = getPovSpec(prevStep, nextStep);
+      applyPovKeyframeLayer(kfFromEl, spec.fromKf);
+      applyPovKeyframeLayer(kfToEl, spec.toKf);
+
+      let swappedScreen = false;
+      const commitUnderlyingScreen = () => {
+        if (swappedScreen) return;
+        swappedScreen = true;
+        fromEl.classList.remove('active', ...TX_CLASSES);
+        toEl.classList.remove(...TX_CLASSES);
+        prepareStep(nextStep, cascade, { deferPrintEject: nextStep === 4 });
+        toEl.classList.add('active');
+        if (spec.boostRing && uiMode === 'booth') {
+          const ring = document.getElementById('hwRingLight');
+          if (ring) {
+            ring.classList.add('boost');
+            povTimers.push(setTimeout(() => { if (!camStream) ring.classList.remove('boost'); }, 520));
+          }
+        }
+      };
+
+      let dissolved = false;
+      let completed = false;
+      const finishTransition = (fast = false) => {
+        if (completed) return;
+        if (!dissolved) {
+          dissolved = true;
+          clearPovTimers();
+          commitUnderlyingScreen();
+          if (nextStep === 4) {
+            // 镜头落稳在 kf4_dispenser.jpg 后立即启动真实热升华步进出纸与掉落！
+            triggerPrintEject();
+          }
+          if (stage) {
+            stage.classList.add(fast ? 'fast-dissolving' : 'dissolving');
+          }
+          const dissolveMs = fast ? 200 : 180;
+          povTimers.push(setTimeout(() => {
+            completed = true;
+            clearPovTimers();
+            resetPovStageVisuals();
+            isTransitioning = false;
+          }, dissolveMs));
+        }
+      };
+      povActiveFinish = finishTransition;
+
+      // 3800ms 硬性防卡死看门狗（移动端 WebView 播放被拦/卡顿时绝不锁死交互）
+      povWatchdogTimer = setTimeout(() => {
+        finishTransition(true);
+      }, 3800);
+
+      if (stage) {
+        stage.classList.add('active');
+        stage.setAttribute('aria-hidden', 'false');
+      }
+      if (skipPill) {
+        skipPill.textContent = '轻触快进 ▸';
+        skipPill.classList.remove('boosted');
+      }
+      playPovSfx(spec.sfx);
+
+      // 后台 130ms 后静默切好目标步骤 DOM（被转场舞台无缝遮盖）
+      povTimers.push(setTimeout(commitUnderlyingScreen, 130));
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        povTimers.push(setTimeout(() => finishTransition(true), 220));
+        return;
+      }
+
+      const startOpticalFallback = () => {
+        if (dissolved || completed) return;
+        if (povActiveVideo) {
+          try { povActiveVideo.pause(); } catch (_e) {}
+          povActiveVideo.classList.remove('playing');
+          povActiveVideo = null;
+        }
+        if (spec.strobe && flashEl) {
+          flashEl.classList.remove('run');
+          void flashEl.offsetWidth;
+          flashEl.classList.add('run');
+        }
+        if (stage) {
+          stage.classList.remove(...POV_OPT_CLASSES);
+          void stage.offsetWidth;
+          stage.classList.add(spec.optClass);
+        }
+        // 900ms 光学关键帧运镜（720ms 运镜 + 180ms 光学匹配叠化）
+        povTimers.push(setTimeout(() => finishTransition(false), 720));
+      };
+
+      const vid = resolvePovVideo(spec);
+      if (!vid) {
+        startOpticalFallback();
+        return;
+      }
+
+      povActiveVideo = vid;
+      let fellBack = false;
+      const fallbackOnce = () => {
+        if (fellBack || dissolved || completed) return;
+        fellBack = true;
+        startOpticalFallback();
+      };
+
+      const revealVideo = () => {
+        if (fellBack || dissolved || completed) return;
+        vid.classList.add('playing');
+        if (spec.strobe && flashEl) {
+          flashEl.classList.remove('run');
+          void flashEl.offsetWidth;
+          flashEl.classList.add('run');
+        }
+      };
+
+      const checkProgress = () => {
+        if (fellBack || dissolved || completed || povActiveVideo !== vid) return;
+        if (vid.currentTime > 0.02 && !vid.classList.contains('playing')) revealVideo();
+        if (isFinite(vid.duration) && vid.duration > 0.35 && (vid.duration - vid.currentTime) <= 0.18) {
+          finishTransition(false);
+          return;
+        }
+        povRafId = requestAnimationFrame(checkProgress);
+      };
+
+      try {
+        vid.pause();
+        vid.currentTime = 0;
+        vid.muted = true;
+        vid.playbackRate = spec.rate || 1.0;
+      } catch (_e) {}
+
+      vid.onplaying = revealVideo;
+      vid.ontimeupdate = () => {
+        if (vid.currentTime > 0.02 && !vid.classList.contains('playing')) revealVideo();
+        if (isFinite(vid.duration) && vid.duration > 0.35 && (vid.duration - vid.currentTime) <= 0.18) {
+          finishTransition(false);
+        }
+      };
+      vid.onended = () => finishTransition(false);
+      vid.onerror = fallbackOnce;
+
+      // 若 1350ms 后仍未起播（如慢网或移动端禁止播放），无感切入 900ms 光学关键帧推进兜底
+      povTimers.push(setTimeout(() => {
+        if (!dissolved && !completed && povActiveVideo === vid && vid.currentTime < 0.02) {
+          fallbackOnce();
+        }
+      }, 1350));
+
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(() => {
+          if (vid.readyState >= 2) revealVideo();
+          povRafId = requestAnimationFrame(checkProgress);
+        }).catch(fallbackOnce);
+      } else {
+        if (vid.readyState >= 2) revealVideo();
+        povRafId = requestAnimationFrame(checkProgress);
+      }
+    }
+
+    function fastForwardPovTransition() {
+      if (!isTransitioning || !povActiveFinish) return;
+      const skipPill = document.getElementById('povSkipPill');
+      playTap();
+      if (povActiveVideo && !povActiveVideo.paused && !povActiveVideo.ended) {
+        const dur = povActiveVideo.duration;
+        const rem = isFinite(dur) ? (dur - povActiveVideo.currentTime) : 1.0;
+        if (povFastForwarded || rem <= 0.50) {
+          povActiveFinish(true);
+          return;
+        }
+        povFastForwarded = true;
+        try { povActiveVideo.playbackRate = 2.6; } catch (_e) {}
+        if (skipPill) {
+          skipPill.textContent = '快进 ×2.6 ▸▸';
+          skipPill.classList.add('boosted');
+        }
+        return;
+      }
+      povActiveFinish(true);
+    }
+
+    function runPovModeTransition(nextMode) {
+      const stage = document.getElementById('povTransitionStage');
+      const kfFromEl = document.getElementById('povKfFrom');
+      const kfToEl = document.getElementById('povKfTo');
+      const skipPill = document.getElementById('povSkipPill');
+
+      clearPovTimers();
+      resetPovStageVisuals();
+      isTransitioning = true;
+
+      const kfId = getStepKeyframeId(curStep);
+      applyPovKeyframeLayer(kfFromEl, kfId);
+      applyPovKeyframeLayer(kfToEl, kfId);
+
+      let applied = false;
+      const applyMode = () => {
+        if (applied) return;
+        applied = true;
+        applyUiModeVisuals(nextMode, false);
+        showToast(nextMode === 'booth' ? '已切换至「街角拍照亭」实景视角' : '已切换至「冬日小程序」极简版');
+        if (curStep === 4) triggerPrintEject();
+      };
+
+      let finished = false;
+      const finishMode = () => {
+        if (finished) return;
+        finished = true;
+        clearPovTimers();
+        applyMode();
+        if (stage) stage.classList.add('fast-dissolving');
+        povTimers.push(setTimeout(() => {
+          clearPovTimers();
+          resetPovStageVisuals();
+          isTransitioning = false;
+        }, 180));
+      };
+      povActiveFinish = finishMode;
+      povWatchdogTimer = setTimeout(finishMode, 1600);
+
+      if (stage) {
+        stage.classList.add('active', 'opt-rack');
+        stage.setAttribute('aria-hidden', 'false');
+      }
+      if (skipPill) skipPill.textContent = '轻触快进 ▸';
+      playServoTilt();
+
+      povTimers.push(setTimeout(applyMode, 260));
+      povTimers.push(setTimeout(finishMode, 520));
+    }
+
+    document.getElementById('povTransitionStage').addEventListener('click', (e) => {
+      e.stopPropagation();
+      fastForwardPovTransition();
+    });
+
+    function prepareStep(step, withCascade = false, opts = {}) {
       shellEl.classList.toggle('is-inner', step > 0);
       shellEl.classList.toggle('is-street', uiMode === 'booth' && step === 0);
       shellEl.classList.toggle('is-monitor', uiMode === 'booth' && step >= 1 && step <= 3);
@@ -3480,7 +4309,24 @@ window.BOOTH_SCENES = {
         syncStudioControls();
         updateCropBar();
       } else if (step === 4) {
-        triggerPrintEject();
+        if (opts.deferPrintEject) {
+          // 预置取片舱初始状态，待 3→4 POV 镜头落稳后立刻出片掉落
+          clearPrintTimers();
+          printPicked = false;
+          setExportMode('clean', false);
+          const bay = document.getElementById('pickupBay');
+          const wrap = document.getElementById('ejectWrap');
+          const progWrap = document.getElementById('printProgWrap');
+          const bar = document.getElementById('printProgBar');
+          if (bay) bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'phase-picked');
+          if (wrap) wrap.classList.remove('ejected');
+          if (progWrap) progWrap.classList.remove('done-picked');
+          if (bar) bar.style.width = '6%';
+          document.getElementById('printStatus').textContent = '正在热升华打印...';
+          renderExportSurface(0.2);
+        } else {
+          triggerPrintEject();
+        }
       }
       updateHardwareStatus();
     }
@@ -3499,6 +4345,9 @@ window.BOOTH_SCENES = {
       curStep = nextStep;
 
       if (instant) {
+        clearPovTimers();
+        resetPovStageVisuals();
+        isTransitioning = false;
         if (streetEl) streetEl.classList.remove('walking-in', 'curtain-open', 'stepping-out');
         document.querySelectorAll('.screen').forEach(s => {
           s.classList.remove('active', ...TX_CLASSES);
@@ -3508,107 +4357,8 @@ window.BOOTH_SCENES = {
         return;
       }
 
-      isTransitioning = true;
-
-      // 街角拍照亭专属 0 → 1：第一人称步行靠近 → 拉开双丝绒门帘 → 暖光过渡进入明亮机台
-      if (uiMode === 'booth' && prevStep === 0 && nextStep === 1 && streetEl) {
-        fromEl.classList.remove(...TX_CLASSES);
-        toEl.classList.remove(...TX_CLASSES);
-        streetEl.classList.remove('stepping-out', 'curtain-open', 'walking-in');
-        void streetEl.offsetWidth;
-        streetEl.classList.add('walking-in');
-        fromEl.classList.add('anim-out', 'tx-booth-street-fade');
-        playFootsteps();
-
-        streetTimers.push(setTimeout(() => {
-          streetEl.classList.add('curtain-open');
-          playCurtainWhoosh();
-        }, 360));
-
-        streetTimers.push(setTimeout(() => {
-          triggerFx('fxBoothBloom', 'run', 620);
-          prepareStep(1, true);
-          toEl.classList.add('active', 'anim-in', 'tx-enter-rise');
-        }, 700));
-
-        streetTimers.push(setTimeout(() => {
-          fromEl.classList.remove('active', ...TX_CLASSES);
-          toEl.classList.remove(...TX_CLASSES);
-          streetEl.classList.remove('walking-in', 'curtain-open');
-          isTransitioning = false;
-        }, 1180));
-        return;
-      }
-
-      let leaveCls = 'tx-leave-fwd';
-      let enterCls = 'tx-enter-fwd';
-      let duration = 400;
-      let cascade = false;
-
-      if (prevStep === 0 && nextStep === 1) {
-        leaveCls = 'tx-leave-zoom';
-        enterCls = 'tx-enter-rise';
-        duration = 560;
-        cascade = true;
-        triggerFx('fxCurtain', 'run', 640);
-      } else if (prevStep > 0 && nextStep === 0) {
-        leaveCls = 'tx-leave-zoom';
-        enterCls = 'tx-enter-fade';
-        duration = uiMode === 'booth' ? 620 : 540;
-        triggerFx('fxCurtain', 'run', 640);
-        if (uiMode === 'booth') {
-          playCurtainWhoosh();
-          if (streetEl) {
-            streetEl.classList.remove('walking-in', 'curtain-open');
-            triggerFx('streetStage', 'stepping-out', 640);
-          }
-        }
-      } else if (prevStep === 1 && nextStep === 2) {
-        leaveCls = uiMode === 'booth' ? 'tx-booth-push-out' : 'tx-leave-fwd';
-        enterCls = uiMode === 'booth' ? 'tx-booth-cam-in' : 'tx-enter-fwd';
-        duration = 440;
-        triggerFx('fxShutter', 'run', 380);
-        if (uiMode === 'booth') {
-          const ring = document.getElementById('hwRingLight');
-          ring.classList.add('boost');
-          setTimeout(() => { if (!camStream) ring.classList.remove('boost'); }, 360);
-          playShutter();
-        }
-      } else if (prevStep === 2 && nextStep === 3) {
-        leaveCls = 'tx-leave-fadeup';
-        enterCls = 'tx-enter-studio';
-        duration = 480;
-        triggerFx('fxFlash', 'run', 380);
-        if (uiMode === 'booth') playShutter();
-      } else if (prevStep === 3 && nextStep === 4) {
-        leaveCls = uiMode === 'booth' ? 'tx-monitor-pan-out' : 'tx-leave-print';
-        enterCls = uiMode === 'booth' ? 'tx-pickup-pan-in' : 'tx-enter-fade';
-        duration = uiMode === 'booth' ? 580 : 480;
-        if (uiMode === 'mini') triggerFx('fxDevelop', 'run', 500);
-      } else if (prevStep === 4 && nextStep === 3 && uiMode === 'booth') {
-        leaveCls = 'tx-pickup-pan-out';
-        enterCls = 'tx-monitor-pan-in';
-        duration = 500;
-      } else if (nextStep < prevStep) {
-        leaveCls = uiMode === 'booth' ? 'tx-booth-push-out' : 'tx-leave-bwd';
-        enterCls = uiMode === 'booth' ? 'tx-booth-cam-in' : 'tx-enter-bwd';
-        duration = 400;
-        if (uiMode === 'booth') triggerFx('fxShutter', 'run', 340);
-        if (nextStep === 1) cascade = true;
-      }
-
-      fromEl.classList.remove(...TX_CLASSES);
-      toEl.classList.remove(...TX_CLASSES);
-      prepareStep(nextStep, cascade);
-
-      fromEl.classList.add('anim-out', leaveCls);
-      toEl.classList.add('active', 'anim-in', enterCls);
-
-      setTimeout(() => {
-        fromEl.classList.remove('active', ...TX_CLASSES);
-        toEl.classList.remove(...TX_CLASSES);
-        isTransitioning = false;
-      }, duration);
+      const cascade = nextStep === 1;
+      runPovTransition(prevStep, nextStep, fromEl, toEl, cascade);
     }
 
     function configureStep2Chrome() {
@@ -3657,11 +4407,9 @@ window.BOOTH_SCENES = {
       }
 
       if (isGuestMode) {
-        nextBtn.textContent = userFilled > 0 ? '补拍完成 · 继续 →' : '继续 →';
-      } else if (sessionMode === 'relay') {
-        nextBtn.textContent = '继续 →';
+        nextBtn.textContent = userFilled > 0 ? '补拍完成 · 选滤镜 →' : '下一步 · 选滤镜 →';
       } else {
-        nextBtn.textContent = '继续 →';
+        nextBtn.textContent = '下一步 · 选滤镜 →';
       }
     }
 
@@ -3701,24 +4449,8 @@ window.BOOTH_SCENES = {
     }
 
     function buildCountFilters() {
-      const rail = document.getElementById('countFilterRail');
-      rail.innerHTML = '';
-      const hasSingle = FRAMES.some(f => f.count === 1);
-      const opts = sessionMode === 'relay' ? [0, 2, 3, 4, 5, 6, 9] : (hasSingle ? [0, 1, 2, 3, 4, 5, 6, 9] : [0, 2, 3, 4, 5, 6, 9]);
-      if (sessionMode === 'relay' && countFilter === 1) countFilter = 0;
-      opts.forEach(n => {
-        const btn = document.createElement('button');
-        btn.className = 'cf-pill' + (countFilter === n ? ' active' : '');
-        btn.textContent = n === 0 ? '全部格数' : `${n} 格`;
-        btn.onclick = () => {
-          playTap();
-          countFilter = n;
-          rail.querySelectorAll('.cf-pill').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          buildFrameGrid(true);
-        };
-        rail.appendChild(btn);
-      });
+      // 零格数筛选行：保持 countFilter = 0
+      countFilter = 0;
     }
 
     function buildFrameGrid(withCascade = false) {
@@ -5053,13 +5785,326 @@ window.BOOTH_SCENES = {
       }
     }
 
+    // ==================== Step 4: ✨ 塑封打卡（无手透明 PVC 保护套 + 暮色极简街景虚化） ====================
+    function buildSleeveBackdropCache() {
+      const W = 1080, H = 1350;
+      if (!sleeveBgCache) {
+        sleeveBgCache = document.createElement('canvas');
+        sleeveBgCache.width = W;
+        sleeveBgCache.height = H;
+      }
+      const g = sleeveBgCache.getContext('2d');
+      g.clearRect(0, 0, W, H);
+
+      const streetImg = povKeyframeImages.kf0_street;
+      if (streetImg && streetImg.width > 0) {
+        // 35mm f/1.4 浅景深光学虚化暮色建筑街景底图
+        g.save();
+        const ia = streetImg.width / streetImg.height;
+        const ca = W / H;
+        const scaleOver = 1.16;
+        const dw = (ia > ca ? H * ia : W) * scaleOver;
+        const dh = (ia > ca ? H : W / ia) * scaleOver;
+        try { g.filter = 'blur(30px) saturate(0.92) brightness(0.74)'; } catch (_e) {}
+        g.drawImage(streetImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        g.restore();
+
+        const glaze = g.createLinearGradient(0, 0, 0, H);
+        glaze.addColorStop(0, 'rgba(11, 15, 24, 0.42)');
+        glaze.addColorStop(0.48, 'rgba(18, 22, 32, 0.24)');
+        glaze.addColorStop(1, 'rgba(9, 11, 17, 0.56)');
+        g.fillStyle = glaze;
+        g.fillRect(0, 0, W, H);
+      } else {
+        // 无外部街景图时：奶油感极简清水建筑暮色底
+        const sky = g.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0e131e');
+        sky.addColorStop(0.42, '#1b2232');
+        sky.addColorStop(0.68, '#282d3b');
+        sky.addColorStop(1, '#101219');
+        g.fillStyle = sky;
+        g.fillRect(0, 0, W, H);
+
+        // 远景建筑轮廓与拍照亭暖白门洞漫射光晕
+        const boothGlow = g.createRadialGradient(W * 0.52, H * 0.50, 40, W * 0.52, H * 0.50, 520);
+        boothGlow.addColorStop(0, 'rgba(255, 240, 214, 0.24)');
+        boothGlow.addColorStop(0.45, 'rgba(186, 206, 232, 0.08)');
+        boothGlow.addColorStop(1, 'rgba(12, 16, 24, 0)');
+        g.fillStyle = boothGlow;
+        g.fillRect(0, 0, W, H);
+      }
+
+      // 远景拍照亭柔和暖光溢散（无任何人物/手部元素）
+      const spill = g.createRadialGradient(W * 0.5, H * 0.78, 30, W * 0.5, H * 0.78, 560);
+      spill.addColorStop(0, 'rgba(255, 234, 198, 0.16)');
+      spill.addColorStop(0.55, 'rgba(176, 198, 226, 0.06)');
+      spill.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = spill;
+      g.fillRect(0, 0, W, H);
+
+      // 四角克制光学暗角，凸显主体透明塑封照片条
+      const vig = g.createRadialGradient(W * 0.5, H * 0.48, W * 0.24, W * 0.5, H * 0.48, W * 0.86);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, 'rgba(5, 7, 12, 0.54)');
+      g.fillStyle = vig;
+      g.fillRect(0, 0, W, H);
+
+      sleeveBgDirty = false;
+    }
+
+    function drawSleeveOutlinePath(c, x, y, w, h, r, notchR, includeNotch) {
+      const cx = x + w / 2;
+      c.beginPath();
+      c.moveTo(x + r, y);
+      if (includeNotch && notchR > 4) {
+        // 顶部居中半圆抽拉口（真实自助拍贴透明 PVC 保护套特征）
+        c.lineTo(cx - notchR - 6, y);
+        c.quadraticCurveTo(cx - notchR, y, cx - notchR, y + 4);
+        c.arc(cx, y + 4, notchR, Math.PI, 0, true);
+        c.quadraticCurveTo(cx + notchR, y, cx + notchR + 6, y);
+      }
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function renderSleeveCheckIn(off, tSec) {
+      const W = 1080, H = 1350;
+      if (exportCanvas.width !== W || exportCanvas.height !== H) {
+        exportCanvas.width = W;
+        exportCanvas.height = H;
+      }
+      if (sleeveBgDirty || !sleeveBgCache) buildSleeveBackdropCache();
+      exportCtx.drawImage(sleeveBgCache, 0, 0);
+
+      // 1. 冷灰蓝与香槟暖金 35mm 光学光斑 Bokeh（微呼吸动态，无手部元素）
+      const bokehSpecs = [
+        [0.14, 0.16, 92,  '196,216,244', 0.10, 0.7],
+        [0.84, 0.18, 118, '255,226,184', 0.12, 1.3],
+        [0.20, 0.44, 68,  '255,236,204', 0.09, 2.1],
+        [0.88, 0.48, 86,  '188,210,238', 0.10, 0.4],
+        [0.11, 0.76, 108, '255,218,172', 0.11, 1.9],
+        [0.82, 0.80, 128, '192,214,242', 0.09, 2.8],
+        [0.36, 0.11, 56,  '255,242,222', 0.11, 1.1],
+        [0.68, 0.13, 62,  '198,218,244', 0.09, 3.2],
+        [0.28, 0.88, 74,  '255,230,192', 0.09, 0.9],
+        [0.72, 0.89, 82,  '255,244,228', 0.08, 2.5],
+        [0.08, 0.34, 44,  '255,238,212', 0.12, 1.6],
+        [0.92, 0.32, 48,  '210,226,246', 0.11, 2.2],
+      ];
+      exportCtx.save();
+      exportCtx.globalCompositeOperation = 'screen';
+      bokehSpecs.forEach(([rx, ry, rad, rgb, alpha, ph]) => {
+        const pulse = 0.86 + 0.14 * Math.sin(tSec * 1.1 + ph);
+        const bx = rx * W + Math.sin(tSec * 0.35 + ph) * 8;
+        const by = ry * H + Math.cos(tSec * 0.28 + ph) * 6;
+        const bg = exportCtx.createRadialGradient(bx, by, rad * 0.15, bx, by, rad);
+        bg.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.65 * pulse).toFixed(3)})`);
+        bg.addColorStop(0.76, `rgba(${rgb}, ${(alpha * 1.05 * pulse).toFixed(3)})`);
+        bg.addColorStop(0.92, `rgba(${rgb}, ${(alpha * 1.25 * pulse).toFixed(3)})`);
+        bg.addColorStop(1, `rgba(${rgb}, 0)`);
+        exportCtx.fillStyle = bg;
+        exportCtx.beginPath();
+        exportCtx.arc(bx, by, rad, 0, Math.PI * 2);
+        exportCtx.fill();
+      });
+      exportCtx.restore();
+
+      // 平滑插值指针/倾斜反光角度
+      sleevePointerX += (sleeveTargetX - sleevePointerX) * 0.12;
+      sleevePointerY += (sleeveTargetY - sleevePointerY) * 0.12;
+
+      // 2. 计算真实成片比例并平视悬浮于画心（-2.0° 自然倾角，绝对零手部/手指）
+      const aspect = off.width / Math.max(1, off.height);
+      let maxW = 700, maxH = 970;
+      if (aspect < 0.42) { maxW = 420; maxH = 1010; }
+      else if (aspect > 0.88) { maxW = 860; maxH = 860; }
+      const scale = Math.min(maxW / off.width, maxH / off.height);
+      const dw = Math.round(off.width * scale);
+      const dh = Math.round(off.height * scale);
+
+      // +2.4% 透明 PVC 保护套四周透明余边（顶部稍留抽拉余量容纳半圆开口）
+      const pad = Math.max(16, Math.round(Math.max(dw, dh) * 0.024));
+      const topPad = Math.round(pad * 1.42);
+      const sx = -dw / 2 - pad;
+      const sy = -dh / 2 - topPad;
+      const sw = dw + pad * 2;
+      const sh = dh + topPad + pad;
+      const sr = 12;
+      const notchR = Math.max(16, Math.min(30, Math.round(sw * 0.082)));
+      const tiltRad = (-2.0 + sleevePointerX * 0.55) * Math.PI / 180;
+
+      exportCtx.save();
+      exportCtx.translate(W * 0.5, H * 0.492);
+      exportCtx.rotate(tiltRad);
+
+      // 3. 多层柔和环境光遮蔽悬浮阴影
+      exportCtx.save();
+      drawSleeveOutlinePath(exportCtx, sx, sy, sw, sh, sr, notchR, false);
+      exportCtx.shadowColor = 'rgba(3, 5, 11, 0.58)';
+      exportCtx.shadowBlur = 72;
+      exportCtx.shadowOffsetX = 14;
+      exportCtx.shadowOffsetY = 36;
+      exportCtx.fillStyle = 'rgba(20, 24, 34, 0.22)';
+      exportCtx.fill();
+      exportCtx.restore();
+
+      exportCtx.save();
+      drawSleeveOutlinePath(exportCtx, sx, sy, sw, sh, sr, notchR, false);
+      exportCtx.shadowColor = 'rgba(4, 6, 12, 0.34)';
+      exportCtx.shadowBlur = 22;
+      exportCtx.shadowOffsetX = 4;
+      exportCtx.shadowOffsetY = 12;
+      exportCtx.fillStyle = 'rgba(232, 242, 255, 0.075)';
+      exportCtx.fill();
+      exportCtx.restore();
+
+      // 背面保护膜顶部微弱透明直边线（透出在半圆抽拉口后方，极度逼真）
+      exportCtx.save();
+      drawSleeveOutlinePath(exportCtx, sx, sy, sw, sh, sr, notchR, false);
+      exportCtx.strokeStyle = 'rgba(232, 242, 255, 0.22)';
+      exportCtx.lineWidth = 1.4;
+      exportCtx.stroke();
+      exportCtx.restore();
+
+      // 4. 保护套内的高清真实成片（带细微相纸厚度高光与内阴影）
+      exportCtx.save();
+      exportCtx.shadowColor = 'rgba(0, 0, 0, 0.26)';
+      exportCtx.shadowBlur = 10;
+      exportCtx.shadowOffsetY = 4;
+      exportCtx.drawImage(off, -dw / 2, -dh / 2, dw, dh);
+      exportCtx.restore();
+
+      exportCtx.save();
+      exportCtx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      exportCtx.lineWidth = 1.2;
+      exportCtx.strokeRect(-dw / 2 + 0.5, -dh / 2 + 0.5, dw - 1, dh - 1);
+      exportCtx.restore();
+
+      // 5. 透明 PVC 热压微细内封边线（左 / 底 / 右三侧 1.5px 精细热压痕）
+      const seamInset = Math.max(5, Math.round(pad * 0.34));
+      exportCtx.save();
+      exportCtx.beginPath();
+      exportCtx.moveTo(sx + seamInset, sy + 6);
+      exportCtx.lineTo(sx + seamInset, sy + sh - seamInset - 4);
+      exportCtx.quadraticCurveTo(sx + seamInset, sy + sh - seamInset, sx + seamInset + 4, sy + sh - seamInset);
+      exportCtx.lineTo(sx + sw - seamInset - 4, sy + sh - seamInset);
+      exportCtx.quadraticCurveTo(sx + sw - seamInset, sy + sh - seamInset, sx + sw - seamInset, sy + sh - seamInset - 4);
+      exportCtx.lineTo(sx + sw - seamInset, sy + 6);
+      exportCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      exportCtx.lineWidth = 1.5;
+      exportCtx.setLineDash([4, 2.5]);
+      exportCtx.stroke();
+      exportCtx.setLineDash([]);
+      exportCtx.strokeStyle = 'rgba(12, 16, 26, 0.14)';
+      exportCtx.lineWidth = 0.8;
+      exportCtx.stroke();
+      exportCtx.restore();
+
+      // 6. 正面透明高光 PVC 覆膜层（斜向镜面高光带 + 边角塑膜微反光 + 顶部半圆抽拉口高光）
+      exportCtx.save();
+      drawSleeveOutlinePath(exportCtx, sx, sy, sw, sh, sr, notchR, true);
+      exportCtx.clip();
+
+      // 极轻透塑膜表面微冷调反射
+      const filmBase = exportCtx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+      filmBase.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+      filmBase.addColorStop(0.45, 'rgba(255, 255, 255, 0.01)');
+      filmBase.addColorStop(1, 'rgba(216, 232, 255, 0.06)');
+      exportCtx.fillStyle = filmBase;
+      exportCtx.fillRect(sx, sy, sw, sh);
+
+      // 主斜向镜面高光反射带（随指针/时间柔和流动，导出 PNG 时也呈优雅斜向质感）
+      const sheenShift = sleevePointerX * 78 + Math.sin(tSec * 1.15) * 32;
+      const g1 = exportCtx.createLinearGradient(
+        sx - sw * 0.22 + sheenShift, sy + sh * 0.04,
+        sx + sw * 0.86 + sheenShift, sy + sh * 0.64
+      );
+      g1.addColorStop(0.00, 'rgba(255, 255, 255, 0)');
+      g1.addColorStop(0.32, 'rgba(255, 255, 255, 0)');
+      g1.addColorStop(0.42, 'rgba(255, 255, 255, 0.14)');
+      g1.addColorStop(0.47, 'rgba(255, 255, 255, 0.27)');
+      g1.addColorStop(0.51, 'rgba(235, 245, 255, 0.09)');
+      g1.addColorStop(0.57, 'rgba(255, 255, 255, 0)');
+      g1.addColorStop(0.64, 'rgba(255, 255, 255, 0.12)');
+      g1.addColorStop(0.67, 'rgba(255, 255, 255, 0.18)');
+      g1.addColorStop(0.71, 'rgba(255, 255, 255, 0)');
+      g1.addColorStop(1.00, 'rgba(255, 255, 255, 0)');
+      exportCtx.fillStyle = g1;
+      exportCtx.fillRect(sx, sy, sw, sh);
+
+      // 边角微反光（左上角与右下角塑膜张力光泽）
+      const cornerTL = exportCtx.createRadialGradient(sx + 18, sy + 24, 4, sx + 18, sy + 24, Math.max(sw, sh) * 0.30);
+      cornerTL.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      cornerTL.addColorStop(0.5, 'rgba(236, 246, 255, 0.06)');
+      cornerTL.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      exportCtx.fillStyle = cornerTL;
+      exportCtx.fillRect(sx, sy, sw, sh);
+
+      const cornerBR = exportCtx.createRadialGradient(sx + sw - 18, sy + sh - 24, 4, sx + sw - 18, sy + sh - 24, Math.max(sw, sh) * 0.24);
+      cornerBR.addColorStop(0, 'rgba(255, 246, 232, 0.16)');
+      cornerBR.addColorStop(1, 'rgba(255, 246, 232, 0)');
+      exportCtx.fillStyle = cornerBR;
+      exportCtx.fillRect(sx, sy, sw, sh);
+
+      exportCtx.restore();
+
+      // 7. PVC 边缘折光轮廓（含顶部半圆抽拉口锐利高光边）
+      exportCtx.save();
+      drawSleeveOutlinePath(exportCtx, sx, sy, sw, sh, sr, notchR, true);
+      const rim = exportCtx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+      rim.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      rim.addColorStop(0.38, 'rgba(214, 230, 248, 0.30)');
+      rim.addColorStop(0.68, 'rgba(255, 255, 255, 0.56)');
+      rim.addColorStop(1, 'rgba(235, 244, 255, 0.38)');
+      exportCtx.strokeStyle = rim;
+      exportCtx.lineWidth = 2.0;
+      exportCtx.stroke();
+      exportCtx.restore();
+
+      exportCtx.restore();
+
+      // 底部极简克制机台打卡落款（零第三方品牌）
+      exportCtx.save();
+      exportCtx.fillStyle = 'rgba(246, 245, 241, 0.44)';
+      exportCtx.font = '600 17px ui-monospace, SFMono-Regular, Menlo, monospace';
+      exportCtx.textAlign = 'center';
+      exportCtx.fillText('FRAME / 04   ·   SELF PHOTO BOOTH', W * 0.5, H - 36);
+      exportCtx.restore();
+    }
+
+    function setExportMode(mode, autoPickup = true) {
+      if (autoPickup) pickUpPrintedPhoto(true, false);
+      exportMode = mode === 'table' ? 'scene' : mode;
+      const elSleeve = document.getElementById('emSleeve');
+      const elClean = document.getElementById('emClean');
+      const elTable = document.getElementById('emTable');
+      if (elSleeve) elSleeve.classList.toggle('active', exportMode === 'sleeve');
+      if (elClean) elClean.classList.toggle('active', exportMode === 'clean');
+      if (elTable) elTable.classList.toggle('active', exportMode === 'scene');
+    }
+
     function renderExportSurface(tSec) {
-      if (exportMode === 'clean') {
+      // 拍照亭尚未拿起前（步进出纸/掉落阶段），出纸口始终呈现真实实体照片纸条
+      const effectiveMode = (uiMode === 'booth' && !printPicked) ? 'clean' : exportMode;
+      if (effectiveMode === 'clean') {
         renderComposite(exportCanvas, exportCtx, tSec);
         return;
       }
       const off = document.createElement('canvas');
       renderComposite(off, off.getContext('2d'), tSec);
+
+      if (effectiveMode === 'sleeve') {
+        renderSleeveCheckIn(off, tSec);
+        return;
+      }
+
       exportCanvas.width = 1000; exportCanvas.height = 1000;
 
       if (tableImg) {
@@ -5102,17 +6147,22 @@ window.BOOTH_SCENES = {
       printTimers = [];
     }
 
-    function pickUpPrintedPhoto(force = false) {
+    function pickUpPrintedPhoto(force = false, switchToSleeve = true) {
       if (uiMode !== 'booth' || printPicked) return;
       const bay = document.getElementById('pickupBay');
       const status = document.getElementById('printStatus');
+      const pSub = document.getElementById('printSub');
+      const progWrap = document.getElementById('printProgWrap');
       if (!bay) return;
       if (!force && !bay.classList.contains('phase-rest')) return;
       if (force) clearPrintTimers();
       printPicked = true;
       bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest');
       bay.classList.add('phase-picked');
-      status.textContent = '已取出照片 · 可直接保存 ✦';
+      if (progWrap) progWrap.classList.add('done-picked');
+      if (switchToSleeve) setExportMode('sleeve', false);
+      status.textContent = '已装入透明塑封套 · 可一键切换原图 ✦';
+      if (pSub) pSub.textContent = '支持「✨ 塑封打卡」「纯净原图」「暗调实景」一键切换保存';
       playTap();
     }
 
@@ -5125,6 +6175,7 @@ window.BOOTH_SCENES = {
       const card = document.getElementById('printDropCard');
       const status = document.getElementById('printStatus');
       const pSub = document.getElementById('printSub');
+      const progWrap = document.getElementById('printProgWrap');
       const bar = document.getElementById('printProgBar');
       const slot = document.getElementById('printerSlot');
       const disp = document.getElementById('dispenserSlot');
@@ -5132,6 +6183,8 @@ window.BOOTH_SCENES = {
       const lipTxt = document.getElementById('trayLipTxt');
 
       if (bay) bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'phase-picked');
+      if (progWrap) progWrap.classList.remove('done-picked');
+      if (uiMode === 'booth') setExportMode('clean', false);
       wrap.classList.remove('ejected');
       slot.classList.remove('snip');
       slot.classList.add('glow');
@@ -5422,36 +6475,48 @@ window.BOOTH_SCENES = {
       goStep(0);
     };
 
+    document.getElementById('emSleeve').onclick = () => {
+      playTap();
+      setExportMode('sleeve', true);
+    };
     document.getElementById('emClean').onclick = () => {
       playTap();
-      pickUpPrintedPhoto(true);
-      exportMode = 'clean';
-      document.getElementById('emClean').classList.add('active');
-      document.getElementById('emTable').classList.remove('active');
+      setExportMode('clean', true);
     };
     document.getElementById('emTable').onclick = () => {
       playTap();
-      pickUpPrintedPhoto(true);
-      exportMode = 'table';
-      document.getElementById('emTable').classList.add('active');
-      document.getElementById('emClean').classList.remove('active');
+      setExportMode('scene', true);
     };
-    document.getElementById('btnPickupPhoto').onclick = () => pickUpPrintedPhoto();
-    document.getElementById('pickupTrayLip').onclick = () => pickUpPrintedPhoto();
+    document.getElementById('btnPickupPhoto').onclick = () => pickUpPrintedPhoto(false, true);
+    document.getElementById('pickupTrayLip').onclick = () => pickUpPrintedPhoto(false, true);
     document.getElementById('printDropCard').onclick = () => {
       if (!printPicked) {
-        pickUpPrintedPhoto();
-      } else if (/MicroMessenger|iPhone|iPad|Android/i.test(navigator.userAgent)) {
+        pickUpPrintedPhoto(false, true);
+      } else if (/MicroMessenger|iPhone|iPad|Android/i.test(navigator.userAgent) || window.innerWidth <= 560) {
         openSaveSheet();
       }
     };
     document.getElementById('btnReplayPrint').onclick = () => {
       playTap();
-      exportMode = 'clean';
-      document.getElementById('emClean').classList.add('active');
-      document.getElementById('emTable').classList.remove('active');
+      setExportMode('clean', false);
       triggerPrintEject();
     };
+
+    // Step 4 塑封套光泽指针/触控倾斜交互
+    const ejectWrapEl = document.getElementById('ejectWrap');
+    if (ejectWrapEl) {
+      ejectWrapEl.addEventListener('pointermove', (e) => {
+        if (curStep !== 4 || exportMode !== 'sleeve') return;
+        const r = ejectWrapEl.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        sleeveTargetX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        sleeveTargetY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      }, { passive: true });
+      ejectWrapEl.addEventListener('pointerleave', () => {
+        sleeveTargetX = 0;
+        sleeveTargetY = 0;
+      });
+    }
 
     // 街景轻微指针视差 & 点击空旷门洞时提示选择两种入亭方式
     shellEl.addEventListener('pointermove', (e) => {
@@ -5526,10 +6591,12 @@ window.BOOTH_SCENES = {
 
     document.getElementById('btnSavePng').onclick = async () => {
       playTap();
-      pickUpPrintedPhoto(true);
+      pickUpPrintedPhoto(true, false);
       await ensureFrameImg(curFrame);
       renderExportSurface(0.4);
-      const isMobileOrWx = /MicroMessenger|iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const isMobileOrWx = /MicroMessenger|iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+        || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+        || window.innerWidth <= 560;
       if (isMobileOrWx) {
         await openSaveSheet();
         showToast('长按图片即可存入手机相册');
@@ -5538,6 +6605,7 @@ window.BOOTH_SCENES = {
       const filename = `FRAME04_${curFrame.code}_${curFilter.name}_${exportMode}.png`;
       const blob = await canvasToPngBlob(exportCanvas);
       downloadBlobOrDataUrl(blob, exportCanvas.toDataURL('image/png'), filename);
+      await openSaveSheet();
       showToast('高清成片已开始下载');
     };
 
@@ -5570,7 +6638,7 @@ window.BOOTH_SCENES = {
       setTimeout(() => rec.stop(), 3200);
     };
 
-    // 启动（0ms 同步挂载全部 54 款相框与交互，背景资源异步加载不阻塞手机端）
+    // 启动（0ms 同步挂载全部 54 款相框与交互，首帧绘制后立即异步预热 POV 转场）
     buildSeriesFilters();
     buildCountFilters();
     buildFrameGrid(false);
@@ -5579,6 +6647,7 @@ window.BOOTH_SCENES = {
     renderBoothTimer();
     requestAnimationFrame(tick);
     loadBackgroundAssets();
+    requestAnimationFrame(() => initPovTransitions());
     checkIncomingRelayHash().then((enteredGuest) => {
       if (enteredGuest) {
         shellEl.classList.remove('is-street');
