@@ -4586,18 +4586,47 @@
     let povManifestVer = 'v1';
     let povPreloadQueue = [];
     let povPreloadingActive = false;
+    const povBlobPromises = new Map();
 
     function ensurePovVideoLoaded(clip) {
       if (!clip || !povAvailableFiles.has(clip)) return null;
       const v = povVideoPool.get(clip);
       if (!v) return null;
-      if (!v.dataset.loadedSrc) {
-        // 不设 v.poster 避免浏览器对同一张关键帧发起重复下载（底层 #povKfFrom 已零闪烁承接首帧）
+      if (v.dataset.blobReady === '1') return v;
+      if (!povBlobPromises.has(clip)) {
         const srcUrl = `${DEMO_BASE}/transitions/${clip}?t=${povManifestVer}`;
         v.dataset.loadedSrc = srcUrl;
-        v.preload = 'auto';
-        v.src = srcUrl;
-        try { v.load(); } catch (_e) {}
+        // 强制 fetch 完整拉入内存 Blob，彻底消灭浏览器 HTTP 206 只下第 0 帧导致的点击冻帧卡顿！
+        const p = fetch(srcUrl, { cache: 'force-cache' })
+          .then(r => (r.ok ? r.blob() : null))
+          .then(blob => {
+            if (!blob) throw new Error('blob empty');
+            const blobUrl = URL.createObjectURL(blob);
+            return new Promise((resolve) => {
+              let done = false;
+              const finish = () => {
+                if (done) return;
+                done = true;
+                v.dataset.blobReady = '1';
+                resolve(v);
+              };
+              v.addEventListener('loadeddata', finish, { once: true });
+              v.addEventListener('canplay', finish, { once: true });
+              v.addEventListener('error', finish, { once: true });
+              setTimeout(finish, 1800);
+              v.preload = 'auto';
+              v.src = blobUrl;
+              try { v.load(); } catch (_e) { finish(); }
+            });
+          })
+          .catch(() => {
+            // file:// 或跨域兜底回退直链
+            v.preload = 'auto';
+            v.src = srcUrl;
+            try { v.load(); } catch (_e) {}
+            return v;
+          });
+        povBlobPromises.set(clip, p);
       }
       return v;
     }
@@ -4605,7 +4634,8 @@
     function prioritizePovClip(clip) {
       if (!clip || !povAvailableFiles.has(clip)) return;
       const v = povVideoPool.get(clip);
-      if (!v || v.dataset.loadedSrc) return;
+      if (!v || v.dataset.blobReady === '1') return;
+      if (povBlobPromises.has(clip)) return;
       povPreloadQueue = povPreloadQueue.filter(c => c !== clip);
       povPreloadQueue.unshift(clip);
       if (!povPreloadingActive) pumpPovPreloadQueue();
@@ -4616,25 +4646,14 @@
       while (povPreloadQueue.length) {
         const nextClip = povPreloadQueue.shift();
         const v = povVideoPool.get(nextClip);
-        if (!v || v.dataset.loadedSrc || !povAvailableFiles.has(nextClip)) continue;
+        if (!v || v.dataset.blobReady === '1' || !povAvailableFiles.has(nextClip)) continue;
         povPreloadingActive = true;
-        let advanced = false;
-        let timer = null;
-        const advance = () => {
-          if (advanced) return;
-          advanced = true;
-          if (timer) clearTimeout(timer);
-          v.removeEventListener('canplaythrough', advance);
-          v.removeEventListener('loadeddata', advance);
-          v.removeEventListener('error', advance);
-          povPreloadingActive = false;
-          setTimeout(pumpPovPreloadQueue, 40);
-        };
-        v.addEventListener('canplaythrough', advance, { once: true });
-        v.addEventListener('loadeddata', advance, { once: true });
-        v.addEventListener('error', advance, { once: true });
-        timer = setTimeout(advance, 5500);
         ensurePovVideoLoaded(nextClip);
+        const p = povBlobPromises.get(nextClip) || Promise.resolve();
+        p.finally(() => {
+          povPreloadingActive = false;
+          setTimeout(pumpPovPreloadQueue, 20);
+        });
         return;
       }
     }
@@ -4694,35 +4713,27 @@
           // 其余 3 张轻量 720p 关键帧在 t01_enter 就绪后再加载，避免抢占首段 MP4 带宽
           ['kf1_monitor', 'kf2_camera', 'kf4_dispenser'].forEach((kf, i) => {
             if (povKeyframeUrls[kf] && !povKeyframeImages[kf]) {
-              setTimeout(() => registerPovKeyframe(kf, povKeyframeUrls[kf]), i * 180);
+              setTimeout(() => registerPovKeyframe(kf, povKeyframeUrls[kf]), i * 120);
             }
           });
-          povPreloadQueue = orderedClips.slice(1);
+          // 核心 3 段正向转场（总共仅 414KB）并行全量拉入内存 Blob，确保后续每一步 0ms 秒播
+          const coreForward = ['t12_camera.mp4', 't23_screen.mp4', 't34_dispenser.mp4'].filter(c => povAvailableFiles.has(c));
+          coreForward.forEach(c => ensurePovVideoLoaded(c));
+          povPreloadQueue = orderedClips.slice(1).filter(c => !coreForward.includes(c));
           pumpPovPreloadQueue();
         };
 
         if (orderedClips.length > 0 && orderedClips[0] === 't01_enter.mp4') {
-          const firstVid = povVideoPool.get('t01_enter.mp4');
           let startedRest = false;
-          let firstTimer = null;
           const onFirstReady = () => {
             if (startedRest) return;
             startedRest = true;
-            if (firstTimer) clearTimeout(firstTimer);
-            if (firstVid) {
-              firstVid.removeEventListener('canplaythrough', onFirstReady);
-              firstVid.removeEventListener('loadeddata', onFirstReady);
-              firstVid.removeEventListener('error', onFirstReady);
-            }
             startSequentialRest();
           };
-          if (firstVid) {
-            firstVid.addEventListener('canplaythrough', onFirstReady, { once: true });
-            firstVid.addEventListener('loadeddata', onFirstReady, { once: true });
-            firstVid.addEventListener('error', onFirstReady, { once: true });
-          }
-          firstTimer = setTimeout(onFirstReady, 6000);
           ensurePovVideoLoaded('t01_enter.mp4');
+          const firstP = povBlobPromises.get('t01_enter.mp4');
+          if (firstP) firstP.finally(onFirstReady);
+          setTimeout(onFirstReady, 4000);
         } else {
           povPreloadQueue = orderedClips.slice();
           startSequentialRest();
@@ -4798,16 +4809,16 @@
 
     function getPovSpec(prevStep, nextStep) {
       if (prevStep === 0 && nextStep === 1) {
-        return { clip: 't01_enter.mp4', fromKf: 'kf0_street', toKf: 'kf1_monitor', optClass: 'opt-dolly-in', sfx: 'enter', rate: 1.0 };
+        return { clip: 't01_enter.mp4', fromKf: 'kf0_street', toKf: 'kf1_monitor', optClass: 'opt-dolly-in', sfx: 'enter', rate: 1.24 };
       }
       if (prevStep === 1 && nextStep === 2) {
-        return { clip: 't12_camera.mp4', fromKf: 'kf1_monitor', toKf: 'kf2_camera', optClass: 'opt-tilt-up', sfx: 'camera', rate: 1.0, boostRing: true };
+        return { clip: 't12_camera.mp4', fromKf: 'kf1_monitor', toKf: 'kf2_camera', optClass: 'opt-tilt-up', sfx: 'camera', rate: 1.18, boostRing: true };
       }
       if (prevStep === 2 && nextStep === 3) {
-        return { clip: 't23_screen.mp4', fromKf: 'kf2_camera', toKf: 'kf1_monitor', optClass: 'opt-tilt-down', sfx: 'strobe', strobe: true, rate: 1.0 };
+        return { clip: 't23_screen.mp4', fromKf: 'kf2_camera', toKf: 'kf1_monitor', optClass: 'opt-tilt-down', sfx: 'strobe', strobe: true, rate: 1.22 };
       }
       if (prevStep === 3 && nextStep === 4) {
-        return { clip: 't34_dispenser.mp4', fromKf: 'kf1_monitor', toKf: 'kf4_dispenser', optClass: 'opt-tilt-down', sfx: 'print-tilt', rate: 1.0 };
+        return { clip: 't34_dispenser.mp4', fromKf: 'kf1_monitor', toKf: 'kf4_dispenser', optClass: 'opt-tilt-down', sfx: 'print-tilt', rate: 1.26 };
       }
       if (nextStep === 0 && prevStep > 0) {
         return {
@@ -4816,17 +4827,17 @@
           toKf: 'kf0_street',
           optClass: 'opt-dolly-out',
           sfx: 'exit',
-          rate: 1.12,
+          rate: 1.26,
         };
       }
       if (prevStep === 2 && nextStep === 1) {
-        return { clip: 't21_monitor.mp4', fromKf: 'kf2_camera', toKf: 'kf1_monitor', optClass: 'opt-tilt-down', sfx: 'tilt', rate: 1.18 };
+        return { clip: 't21_monitor.mp4', fromKf: 'kf2_camera', toKf: 'kf1_monitor', optClass: 'opt-tilt-down', sfx: 'tilt', rate: 1.24 };
       }
       if (prevStep === 3 && nextStep === 2) {
-        return { clip: 't32_camera.mp4', altClip: 't12_camera.mp4', fromKf: 'kf1_monitor', toKf: 'kf2_camera', optClass: 'opt-tilt-up', sfx: 'camera', rate: 1.32, boostRing: true };
+        return { clip: 't32_camera.mp4', altClip: 't12_camera.mp4', fromKf: 'kf1_monitor', toKf: 'kf2_camera', optClass: 'opt-tilt-up', sfx: 'camera', rate: 1.30, boostRing: true };
       }
       if (prevStep === 4 && nextStep === 3) {
-        return { clip: 't43_monitor.mp4', fromKf: 'kf4_dispenser', toKf: 'kf1_monitor', optClass: 'opt-tilt-up', sfx: 'tilt', rate: 1.18 };
+        return { clip: 't43_monitor.mp4', fromKf: 'kf4_dispenser', toKf: 'kf1_monitor', optClass: 'opt-tilt-up', sfx: 'tilt', rate: 1.26 };
       }
       return {
         clip: '',
@@ -4844,7 +4855,10 @@
       for (const name of candidates) {
         if (!povAvailableFiles.has(name)) continue;
         const v = ensurePovVideoLoaded(name);
-        if (v && v.dataset.loadedSrc && !v.error) return v;
+        // 仅在内存 Blob 就绪（0ms 秒开）或已缓冲可流畅播完（readyState >= 3）时走视频，否则立即走 GPU 光学运镜绝不冻帧等待！
+        if (v && !v.error && ((v.dataset.blobReady === '1' && v.readyState >= 2) || v.readyState >= 3)) {
+          return v;
+        }
       }
       return null;
     }
@@ -5003,12 +5017,12 @@
       vid.onended = () => finishTransition(false);
       vid.onerror = fallbackOnce;
 
-      // 若 1350ms 后仍未起播（如慢网或移动端禁止播放），无感切入 900ms 光学关键帧推进兜底
+      // 若 350ms 内未真正推进帧（极端解码卡顿或拦截），立刻无缝切入 GPU 光学运镜，绝不冻帧超过 0.35s！
       povTimers.push(setTimeout(() => {
-        if (!dissolved && !completed && povActiveVideo === vid && vid.currentTime < 0.02) {
+        if (!dissolved && !completed && povActiveVideo === vid && vid.currentTime < 0.03) {
           fallbackOnce();
         }
-      }, 1350));
+      }, 350));
 
       const playPromise = vid.play();
       if (playPromise && typeof playPromise.then === 'function') {
