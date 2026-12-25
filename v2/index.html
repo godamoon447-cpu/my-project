@@ -2810,12 +2810,14 @@
       margin-top: -2px;
     }
 
-    /* Step 1 & 3：真正嵌进 kf1_monitor.jpg 真实 4:3 电脑黑屏内框里操作（顶部露出镜头柔光灯、底部露出出片槽） */
+    /* Step 1 & 3：严丝合缝嵌进 kf1_monitor.jpg 真实 4:3 电脑黑框内沿（零外阴影、零溢出，上方露镜头、下方露出片槽） */
     body[data-ui="booth"] .device-shell.is-monitor #flowScene1 {
       transform: scale(1.24);
-      transform-origin: 50% 48%;
+      transform-origin: 50% 49.5%;
     }
-    body[data-ui="booth"] .device-shell.is-monitor .kiosk-hw-top {
+    body[data-ui="booth"] .device-shell.is-monitor .kiosk-hw-top,
+    body[data-ui="booth"] .device-shell.is-monitor .monitor-bezel-chin {
+      display: none !important;
       opacity: 0;
       pointer-events: none;
       height: 0;
@@ -2823,18 +2825,21 @@
       overflow: hidden;
     }
     body[data-ui="booth"] .device-shell.is-monitor .screen-frame {
-      position: absolute;
+      position: absolute !important;
       left: var(--mon-left, 11%);
-      top: var(--mon-top, 31%);
+      top: var(--mon-top, 33%);
       width: var(--mon-w, 78%);
-      height: var(--mon-h, 38%);
-      margin: 0;
-      border-radius: 5px;
-      border: 1px solid rgba(255, 248, 236, 0.16);
-      background: rgba(16, 15, 17, 0.94);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 246, 232, 0.10);
+      height: var(--mon-h, 33%);
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      border-radius: 3px !important;
+      border: none !important;
+      background: rgba(18, 17, 20, 0.97) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.76), inset 0 0 0 1px rgba(0, 0, 0, 0.88) !important;
       z-index: 12;
     }
     body[data-ui="booth"] .device-shell.is-monitor .booth-screen-bg {
@@ -3025,6 +3030,15 @@
     body[data-ui="booth"] .device-shell.is-pickup .tray-lip-txt {
       display: none;
     }
+    body[data-ui="booth"] .device-shell.is-pickup .print-stage:not(.is-picked) .export-mode-tabs {
+      opacity: 0;
+      pointer-events: none;
+      max-height: 0;
+      padding: 0;
+      margin: 0;
+      border-width: 0;
+      overflow: hidden;
+    }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-tap-pill {
       top: calc(100% + 14px);
       bottom: auto;
@@ -3033,9 +3047,12 @@
       color: #fffaf0;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56);
     }
-    /* Flow 实拍掉落视频激活时：彻底隐藏 2D 叠加纸片与模拟装饰，避免与真实金属取片槽分层穿帮 */
+    /* Flow 实拍/物理掉落激活时：彻底隐藏 2D 叠加纸片与模拟装饰，并放开 overflow 让「点击拿起照片」按钮完整浮在金属槽下方 */
     body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) {
       cursor: pointer;
+    }
+    body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .print-eject-wrap {
+      overflow: visible !important;
     }
     body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .print-drop-card,
     body[data-ui="booth"] .device-shell.is-pickup .pickup-bay.using-flow-drop:not(.phase-picked) .pickup-head,
@@ -3108,7 +3125,6 @@
       body[data-ui="booth"] .device-shell.is-street {
         width: 100%; max-height: none; border-radius: 20px; padding: 0;
       }
-      body[data-ui="booth"] .device-shell.is-monitor .screen-frame,
       body[data-ui="booth"] .device-shell.is-camera .screen-frame {
         margin: 2px 8px 10px;
       }
@@ -3146,8 +3162,7 @@
         <div class="flow-scene-layer" id="flowScene1" data-kf="kf1_monitor"></div>
         <div class="flow-scene-layer" id="flowScene2" data-kf="kf2_camera"></div>
         <div class="flow-scene-layer" id="flowScene4" data-kf="kf4_dispenser">
-          <video id="flowDropVideo" muted playsinline webkit-playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.2s ease;pointer-events:none;"></video>
-          <canvas id="flowDropOverlay" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;opacity:0;transition:opacity 0.16s ease;pointer-events:none;"></canvas>
+          <canvas id="flowDropOverlay" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.18s ease;pointer-events:none;"></canvas>
         </div>
         <div class="flow-scene-scrim" id="flowSceneScrim"></div>
       </div>
@@ -4026,7 +4041,7 @@
         mode === 'booth' ? '请准备好手机，掉落后点击照片即可拿起体验塑封打卡' : '可切换「✨ 塑封打卡」「纯净原图」或「暗调实景」';
       shellEl.classList.toggle('is-street', mode === 'booth' && curStep === 0);
       shellEl.classList.toggle('is-inner', curStep > 0);
-      shellEl.classList.toggle('is-monitor', mode === 'booth' && curStep >= 1 && curStep <= 3);
+      shellEl.classList.toggle('is-monitor', mode === 'booth' && (curStep === 1 || curStep === 3));
       shellEl.classList.toggle('is-camera', mode === 'booth' && curStep === 2);
       shellEl.classList.toggle('is-pickup', mode === 'booth' && curStep === 4);
       document.body.classList.toggle('in-room', mode === 'booth' && curStep > 0);
@@ -4423,11 +4438,14 @@
     }
 
     const povDispenserAnchors = {
-      slitY: 0.400,
-      trayBottomY: 0.665,
-      lipTopY: 0.642,
-      trayLeft: 0.165,
-      trayRight: 0.135,
+      slitLeft: 0.292,
+      slitRight: 0.717,
+      slitY: 0.394,
+      shelfY: 0.452,
+      lipTopY: 0.614,
+      trayBottomY: 0.640,
+      trayLeft: 0.175,
+      trayRight: 0.175,
     };
 
     function syncBoothFlowBackdropUrls() {
@@ -4471,28 +4489,37 @@
 
     function alignMonitorToFlowPhoto() {
       if (!shellEl || uiMode !== 'booth') return;
-      const sRect = shellEl.getBoundingClientRect();
-      if (!sRect.width || !sRect.height) return;
-      // kf1_monitor.jpg V6 亮屏版 (720x1280) 在 is-monitor 下做了 scale(1.24) @ origin(50%, 48%)
-      const baseScale = Math.max(sRect.width / 720, sRect.height / 1280);
+      // 使用 padding-box 尺寸（clientWidth/clientHeight），与 position:absolute 及 .booth-flow-bg 完全同基准零偏差
+      const sw = shellEl.clientWidth;
+      const sh = shellEl.clientHeight;
+      if (!sw || !sh) return;
+      // kf1_monitor.jpg V7 亮屏版 (720x1280) 在 is-monitor 下做了 scale(1.24) @ origin(50%, 49.5%)
+      const baseScale = Math.max(sw / 720, sh / 1280);
       const imgW = 720 * baseScale;
       const imgH = 1280 * baseScale;
-      const imgLeft = (sRect.width - imgW) / 2;
-      const imgTop = (sRect.height - imgH) / 2;
+      const imgLeft = (sw - imgW) / 2;
+      const imgTop = (sh - imgH) / 2;
       const zoom = 1.24;
-      const ox = sRect.width * 0.50;
-      const oy = sRect.height * 0.48;
+      const ox = sw * 0.50;
+      const oy = sh * 0.495;
       const mapX = (fx) => ox + (imgLeft + imgW * fx - ox) * zoom;
       const mapY = (fy) => oy + (imgTop + imgH * fy - oy) * zoom;
-      // 新版亮屏 4:3 实体电脑内框精确坐标：x: 0.172..0.812, y: 0.316..0.631
-      const x1 = Math.max(6, mapX(0.172));
-      const x2 = Math.min(sRect.width - 6, mapX(0.812));
-      const y1 = Math.max(44, mapY(0.316));
-      const y2 = Math.min(sRect.height - 14, mapY(0.631));
+      // 像素级校准后的 4:3 实体电脑亮屏内沿（紧咬黑边框内壁 1px，彻底消除白缝且绝不压出黑边框外缘）
+      const bleedPx = 2;
+      const x1 = Math.max(0, mapX(0.178) - bleedPx);
+      const x2 = Math.min(sw, mapX(0.811) + bleedPx);
+      const y1 = Math.max(0, mapY(0.361) - bleedPx);
+      const y2 = Math.min(sh, mapY(0.630) + bleedPx);
       shellEl.style.setProperty('--mon-left', `${Math.round(x1)}px`);
       shellEl.style.setProperty('--mon-top', `${Math.round(y1)}px`);
-      shellEl.style.setProperty('--mon-w', `${Math.round(x2 - x1)}px`);
-      shellEl.style.setProperty('--mon-h', `${Math.round(y2 - y1)}px`);
+      shellEl.style.setProperty('--mon-w', `${Math.max(120, Math.round(x2 - x1))}px`);
+      shellEl.style.setProperty('--mon-h', `${Math.max(100, Math.round(y2 - y1))}px`);
+    }
+    if (typeof ResizeObserver !== 'undefined' && shellEl) {
+      new ResizeObserver(() => {
+        if (uiMode === 'booth' && (curStep === 1 || curStep === 3)) alignMonitorToFlowPhoto();
+        if (uiMode === 'booth' && curStep === 4) alignDispenserToFlowPhoto();
+      }).observe(shellEl);
     }
 
     function alignDispenserToFlowPhoto() {
@@ -4672,13 +4699,6 @@
           });
           povPreloadQueue = orderedClips.slice(1);
           pumpPovPreloadQueue();
-          const dropVid = document.getElementById('flowDropVideo');
-          if (dropVid && !dropVid.dataset.loadedSrc && povAvailableFiles.has('t4_drop.mp4')) {
-            const dropUrl = `${DEMO_BASE}/transitions/t4_drop.mp4?t=${povManifestVer}`;
-            dropVid.dataset.loadedSrc = dropUrl;
-            dropVid.src = dropUrl;
-            dropVid.load();
-          }
         };
 
         if (orderedClips.length > 0 && orderedClips[0] === 't01_enter.mp4') {
@@ -5082,7 +5102,7 @@
     function prepareStep(step, withCascade = false, opts = {}) {
       shellEl.classList.toggle('is-inner', step > 0);
       shellEl.classList.toggle('is-street', uiMode === 'booth' && step === 0);
-      shellEl.classList.toggle('is-monitor', uiMode === 'booth' && step >= 1 && step <= 3);
+      shellEl.classList.toggle('is-monitor', uiMode === 'booth' && (step === 1 || step === 3));
       shellEl.classList.toggle('is-camera', uiMode === 'booth' && step === 2);
       shellEl.classList.toggle('is-pickup', uiMode === 'booth' && step === 4);
       document.body.classList.toggle('in-room', uiMode === 'booth' && step > 0);
@@ -7026,26 +7046,17 @@
       printTimers = [];
     }
 
-    // t4_drop.mp4 纯白相纸逐帧物理追踪关键帧（归一化至 720x1280 原片，严格匹配金属槽与缝隙）
-    const FLOW_DROP_TRACK = [
-      { t: 0.78, vis: 0,    tl: [0.365, 0.394], tr: [0.695, 0.394], br: [0.705, 0.398], bl: [0.355, 0.398] },
-      { t: 0.95, vis: 0.18, tl: [0.355, 0.394], tr: [0.715, 0.394], br: [0.735, 0.432], bl: [0.335, 0.432] },
-      { t: 1.20, vis: 0.52, tl: [0.340, 0.394], tr: [0.732, 0.394], br: [0.752, 0.460], bl: [0.322, 0.460] },
-      { t: 1.48, vis: 0.88, tl: [0.335, 0.394], tr: [0.742, 0.394], br: [0.760, 0.482], bl: [0.318, 0.482] },
-      { t: 1.66, vis: 1.00, tl: [0.342, 0.422], tr: [0.738, 0.422], br: [0.754, 0.534], bl: [0.328, 0.534] },
-      { t: 1.84, vis: 1.00, tl: [0.352, 0.512], tr: [0.734, 0.512], br: [0.764, 0.622], bl: [0.324, 0.622] },
-      { t: 1.98, vis: 1.00, tl: [0.356, 0.558], tr: [0.732, 0.558], br: [0.766, 0.664], bl: [0.324, 0.664] },
-      { t: 3.20, vis: 1.00, tl: [0.356, 0.558], tr: [0.732, 0.558], br: [0.766, 0.664], bl: [0.324, 0.664] },
-    ];
+    // Step 4 物理级零穿帮实景出片引擎：直接把用户真实 exportCanvas 严格裁在黑色出片缝隙内吐出并落稳在拉丝金属斜盘
+    let physDropState = { active: false, startMs: 0 };
 
-    function renderFlowDropPhotoOverlay() {
+    function renderPhysicalPhotoDrop(nowMs) {
       const ov = document.getElementById('flowDropOverlay');
-      const dropVid = document.getElementById('flowDropVideo');
-      if (!ov || !dropVid || dropVid.style.opacity !== '1' || curStep !== 4 || printPicked) {
+      if (!ov || !physDropState.active || curStep !== 4 || printPicked || uiMode !== 'booth') {
         if (ov && ov.style.opacity !== '0') ov.style.opacity = '0';
         return;
       }
-      const t = dropVid.currentTime || 0;
+      if (!exportCanvas || !exportCanvas.width || !exportCanvas.height) return;
+
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cw = Math.max(1, Math.round(ov.clientWidth * dpr));
       const ch = Math.max(1, Math.round(ov.clientHeight * dpr));
@@ -7053,82 +7064,199 @@
       const octx = ov.getContext('2d');
       octx.clearRect(0, 0, cw, ch);
 
-      if (t < FLOW_DROP_TRACK[0].t || !exportCanvas || !exportCanvas.width) {
-        ov.style.opacity = '0';
-        return;
-      }
-      let k0 = FLOW_DROP_TRACK[0], k1 = FLOW_DROP_TRACK[FLOW_DROP_TRACK.length - 1];
-      for (let i = 0; i < FLOW_DROP_TRACK.length - 1; i++) {
-        if (t >= FLOW_DROP_TRACK[i].t && t <= FLOW_DROP_TRACK[i + 1].t) {
-          k0 = FLOW_DROP_TRACK[i]; k1 = FLOW_DROP_TRACK[i + 1]; break;
-        }
-      }
-      const span = Math.max(0.001, k1.t - k0.t);
-      const u = Math.max(0, Math.min(1, (t - k0.t) / span));
-      const lerp = (a, b) => a + (b - a) * u;
-      const lp = (p0, p1) => [lerp(p0[0], p1[0]), lerp(p0[1], p1[1])];
-      const vis = lerp(k0.vis, k1.vis);
-      if (vis < 0.03) { ov.style.opacity = '0'; return; }
-
-      // 将 720x1280 视频坐标按 object-fit: cover 精准映射到叠加画布
+      // 与 kf4_dispenser.jpg (720x1280) 完全一致的 object-fit: cover 映射，误差 0px
       const scale = Math.max(cw / 720, ch / 1280);
       const ox = (cw - 720 * scale) / 2;
       const oy = (ch - 1280 * scale) / 2;
-      const toPx = ([nx, ny]) => [ox + nx * 720 * scale, oy + ny * 1280 * scale];
+      const mx = (nx) => ox + nx * 720 * scale;
+      const my = (ny) => oy + ny * 1280 * scale;
 
-      const tl = toPx(lp(k0.tl, k1.tl));
-      const tr = toPx(lp(k0.tr, k1.tr));
-      const br = toPx(lp(k0.br, k1.br));
-      const bl = toPx(lp(k0.bl, k1.bl));
+      const slitL = mx(povDispenserAnchors.slitLeft || 0.292);
+      const slitR = mx(povDispenserAnchors.slitRight || 0.717);
+      const slitW = Math.max(40, slitR - slitL);
+      const slitY = my(povDispenserAnchors.slitY || 0.394);
+      const trayL = mx(povDispenserAnchors.trayLeft || 0.175);
+      const trayR = mx(1 - (povDispenserAnchors.trayRight || 0.175));
+      const lipY = my(povDispenserAnchors.lipTopY || 0.614);
+      const trayDepth = Math.max(60, lipY - slitY);
+      const centerX = (slitL + slitR) * 0.5;
 
-      // 内缩留出精致相纸白边，并按出纸进度从源图底部向上裁剪吐出
-      const padX = 0.055, padY = 0.06;
-      const inset = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      const itl = inset(inset(tl, tr, padX), inset(bl, br, padX), padY);
-      const itr = inset(inset(tr, tl, padX), inset(br, bl, padX), padY);
-      const ibl = inset(inset(bl, br, padX), inset(tl, tr, padX), padY);
-      const ibr = inset(inset(br, bl, padX), inset(tr, tl, padX), padY);
+      // 100% 保持用户相框原始比例，且严格窄于黑色出片缝隙（≤62% 缝宽）、矮于金属斜盘深度
+      const ar = exportCanvas.width / exportCanvas.height;
+      const maxW = slitW * 0.62;
+      const maxH = trayDepth * 0.76;
+      let photoW = maxW;
+      let photoH = photoW / ar;
+      if (photoH > maxH) {
+        photoH = maxH;
+        photoW = photoH * ar;
+      }
 
+      const elapsed = Math.max(0, (nowMs - physDropState.startMs) / 1000);
+      const easeOut = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+
+      // 4 阶段物理时间轴：0-1.38s 脉冲步进吐纸 → 1.38-1.52s 切纸微颤 → 1.52-2.18s 重力下落轻弹仰平 → 2.18s+ 落稳
+      let topY = slitY - photoH;
+      let tilt = 0; // 0=垂直出纸, 1=贴合拉丝金属斜盘平躺
+      let jitterX = 0;
+      let slideX = 0;
+      let shadowSpread = 1; // 距离金属面的悬浮感（落地后紧贴）
+
+      if (elapsed < 1.38) {
+        // 4 拍热升华步进曲线
+        const p = elapsed / 1.38;
+        const step = Math.floor(p * 4);
+        const local = p * 4 - step;
+        const pulsed = (step + easeOut(Math.min(1, local * 1.28))) / 4;
+        topY = slitY - photoH * (1 - pulsed);
+        tilt = 0.04 * pulsed;
+        shadowSpread = 0.55;
+      } else if (elapsed < 1.52) {
+        // 机械切纸微颤
+        const c = (elapsed - 1.38) / 0.14;
+        topY = slitY + 1.5 * dpr;
+        jitterX = Math.sin(c * Math.PI * 5) * 1.2 * dpr * (1 - c);
+        tilt = 0.06;
+        shadowSpread = 0.65;
+      } else {
+        const restTilt = 1.0;
+        const visHRest = photoH * (1 - 0.24 * restTilt);
+        const startTop = slitY + 1.5 * dpr;
+        const restTop = lipY - visHRest - 5 * dpr;
+        if (elapsed < 1.92) {
+          // 重力自由落体加速触底
+          const d = (elapsed - 1.52) / 0.40;
+          const g = d * d;
+          topY = startTop + (restTop - startTop) * g;
+          tilt = 0.06 + (0.94) * Math.pow(d, 1.4);
+          slideX = 2.5 * dpr * d;
+          shadowSpread = 1.25 - 0.85 * g;
+        } else if (elapsed < 2.18) {
+          // 触底后极轻微自然回弹一次并滑稳
+          const b = (elapsed - 1.92) / 0.26;
+          const bounce = Math.sin(b * Math.PI) * Math.min(10 * dpr, trayDepth * 0.065) * (1 - b * 0.45);
+          topY = restTop - bounce;
+          tilt = 1.0 - 0.06 * Math.sin(b * Math.PI);
+          slideX = (2.5 + 1.5 * b) * dpr;
+          shadowSpread = 0.40 + 0.35 * Math.sin(b * Math.PI);
+        } else {
+          topY = restTop;
+          tilt = 1.0;
+          slideX = 4.0 * dpr;
+          shadowSpread = 0.32;
+        }
+      }
+
+      const curH = photoH * (1 - 0.24 * tilt);
+      const topW = photoW * (1 - 0.13 * tilt);
+      const botW = photoW * (1 + 0.03 * tilt);
+      const cx = centerX + jitterX + slideX;
+      const skew = tilt * 2.5 * dpr; // 落稳后极轻微自然偏斜感
+
+      const tl = [cx - topW * 0.5 - skew * 0.4, topY];
+      const tr = [cx + topW * 0.5 - skew * 0.4, topY + skew * 0.35];
+      const bl = [cx - botW * 0.5 + skew * 0.5, topY + curH - skew * 0.25];
+      const br = [cx + botW * 0.5 + skew * 0.5, topY + curH + skew * 0.25];
+
+      // 严格物理硬裁剪在黑色出片缝隙下沿至前挡唇之间：缝隙上方绝不漏出 0.1px！
+      octx.save();
+      octx.beginPath();
+      octx.rect(trayL, slitY, trayR - trayL, lipY - slitY + 2 * dpr);
+      octx.clip();
+
+      // 1. 投射在拉丝金属背板/斜盘上的真实接触阴影 + 环境漫影
+      const shOffY = (3 + 8 * shadowSpread) * dpr;
+      const shBlur = (4 + 10 * shadowSpread) * dpr;
+      octx.save();
+      octx.beginPath();
+      octx.moveTo(tl[0], tl[1] + shOffY * 0.35);
+      octx.lineTo(tr[0], tr[1] + shOffY * 0.35);
+      octx.lineTo(br[0] + 1.5 * dpr, br[1] + shOffY);
+      octx.lineTo(bl[0] - 1.5 * dpr, bl[1] + shOffY);
+      octx.closePath();
+      octx.fillStyle = `rgba(22, 15, 8, ${(0.44 - 0.14 * shadowSpread).toFixed(2)})`;
+      octx.shadowColor = 'rgba(18, 12, 6, 0.52)';
+      octx.shadowBlur = shBlur;
+      octx.shadowOffsetY = 2 * dpr;
+      octx.fill();
+      octx.restore();
+
+      // 2. 相纸微厚度衬底
+      octx.save();
+      octx.beginPath();
+      octx.moveTo(tl[0], tl[1]);
+      octx.lineTo(tr[0], tr[1]);
+      octx.lineTo(br[0], br[1]);
+      octx.lineTo(bl[0], bl[1]);
+      octx.closePath();
+      octx.fillStyle = '#f2ede4';
+      octx.fill();
+      octx.clip();
+
+      // 3. 28 段水平扫描线透视绘制用户真实高清成片 exportCanvas
+      const strips = 28;
       const srcW = exportCanvas.width;
       const srcH = exportCanvas.height;
-      const srcY0 = Math.round(srcH * (1 - vis));
-      const srcSliceH = Math.max(2, srcH - srcY0);
-
-      // 20 段水平扫描线梯形透视映射，让用户成片随白纸透视与倾斜完美贴合（配合 multiply 吃进真实金属光影）
-      const strips = 20;
-      octx.save();
       octx.imageSmoothingEnabled = true;
       octx.imageSmoothingQuality = 'high';
       for (let s = 0; s < strips; s++) {
         const f0 = s / strips;
         const f1 = (s + 1) / strips;
         const fm = (f0 + f1) * 0.5;
-        const lx = itl[0] + (ibl[0] - itl[0]) * fm;
-        const rx = itr[0] + (ibr[0] - itr[0]) * fm;
-        const y0 = itl[1] + (ibl[1] - itl[1]) * f0;
-        const y1 = itl[1] + (ibl[1] - itl[1]) * f1;
-        const sy = srcY0 + srcSliceH * f0;
-        const sh = Math.max(1, srcSliceH * (f1 - f0) + 0.6);
-        octx.drawImage(exportCanvas, 0, sy, srcW, sh, lx, y0, Math.max(1, rx - lx), Math.max(1, y1 - y0 + 0.8));
+        const lx = tl[0] + (bl[0] - tl[0]) * fm;
+        const rx = tr[0] + (br[0] - tr[0]) * fm;
+        const y0 = tl[1] + (bl[1] - tl[1]) * f0;
+        const y1 = tl[1] + (bl[1] - tl[1]) * f1;
+        const sy = srcH * f0;
+        const sh = Math.max(1, srcH * (f1 - f0) + 0.6);
+        octx.drawImage(exportCanvas, 0, sy, srcW, sh, lx, y0, Math.max(1, rx - lx), Math.max(1, y1 - y0 + 0.9));
       }
+
+      // 4. 与金属槽顶部小暖灯同源的暖金柔光反射 + 底部靠金属挡唇微压暗（物理同图层！）
+      const sheen = octx.createLinearGradient(cx, topY, cx, topY + curH);
+      sheen.addColorStop(0, 'rgba(38, 28, 18, 0.14)');
+      sheen.addColorStop(0.28, 'rgba(255, 241, 210, 0.16)');
+      sheen.addColorStop(0.62, 'rgba(255, 246, 226, 0.05)');
+      sheen.addColorStop(1, 'rgba(24, 17, 10, 0.22)');
+      octx.fillStyle = sheen;
+      octx.fillRect(trayL, topY - 4, trayR - trayL, curH + 8);
       octx.restore();
-      ov.style.opacity = '0.94';
+
+      // 5. 黑色出片缝隙正下方投在相纸刚吐出部位的深色咬合阴影（彻底坐实「从缝里吐出来」）
+      if (topY < slitY + 14 * dpr) {
+        const slitShad = octx.createLinearGradient(0, slitY, 0, slitY + 16 * dpr);
+        slitShad.addColorStop(0, 'rgba(10, 8, 6, 0.72)');
+        slitShad.addColorStop(0.45, 'rgba(10, 8, 6, 0.22)');
+        slitShad.addColorStop(1, 'rgba(10, 8, 6, 0)');
+        octx.fillStyle = slitShad;
+        octx.fillRect(slitL, slitY, slitW, 16 * dpr);
+      }
+
+      // 6. 极细腻纸张切边高光
+      octx.beginPath();
+      octx.moveTo(tl[0], tl[1]);
+      octx.lineTo(tr[0], tr[1]);
+      octx.lineTo(br[0], br[1]);
+      octx.lineTo(bl[0], bl[1]);
+      octx.closePath();
+      octx.strokeStyle = 'rgba(255, 248, 236, 0.38)';
+      octx.lineWidth = Math.max(1, 0.8 * dpr);
+      octx.stroke();
+
+      octx.restore();
+      ov.style.opacity = '1';
     }
 
     function hideFlowDropVideo() {
-      const dropVid = document.getElementById('flowDropVideo');
+      physDropState.active = false;
       const ov = document.getElementById('flowDropOverlay');
       if (ov) ov.style.opacity = '0';
-      if (!dropVid) return;
-      dropVid.onended = null;
-      dropVid.onerror = null;
-      try { dropVid.pause(); } catch {}
-      dropVid.style.opacity = '0';
     }
 
     function pickUpPrintedPhoto(force = false, switchToSleeve = true) {
       if (uiMode !== 'booth' || printPicked) return;
       const bay = document.getElementById('pickupBay');
+      const well = document.getElementById('dispenserWell');
       const status = document.getElementById('printStatus');
       const pSub = document.getElementById('printSub');
       const progWrap = document.getElementById('printProgWrap');
@@ -7139,6 +7267,7 @@
       hideFlowDropVideo();
       bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'using-flow-drop');
       bay.classList.add('phase-picked');
+      if (well) well.classList.add('is-picked');
       if (progWrap) progWrap.classList.add('done-picked');
       if (switchToSleeve) setExportMode('sleeve', false);
       status.textContent = '已装入透明塑封套 · 可一键切换原图 ✦';
@@ -7152,8 +7281,8 @@
       hideFlowDropVideo();
       await ensureFrameImg(curFrame);
       const bay = document.getElementById('pickupBay');
+      const well = document.getElementById('dispenserWell');
       const wrap = document.getElementById('ejectWrap');
-      const card = document.getElementById('printDropCard');
       const status = document.getElementById('printStatus');
       const pSub = document.getElementById('printSub');
       const progWrap = document.getElementById('printProgWrap');
@@ -7164,6 +7293,7 @@
       const lipTxt = document.getElementById('trayLipTxt');
 
       if (bay) bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop', 'phase-rest', 'phase-picked', 'using-flow-drop');
+      if (well) well.classList.remove('is-picked');
       if (progWrap) progWrap.classList.remove('done-picked');
       if (uiMode === 'booth') setExportMode('clean', false);
       wrap.classList.remove('ejected');
@@ -7193,135 +7323,50 @@
         return;
       }
 
-      // 优先播放 Flow 实拍金属出片槽掉落视频（t4_drop.mp4，100% 同图层物理光影与尺寸）
-      const dropVid = document.getElementById('flowDropVideo');
-      const canUseFlowDrop = Boolean(dropVid && povAvailableFiles.has('t4_drop.mp4'));
-      if (canUseFlowDrop) {
-        alignDispenserToFlowPhoto();
-        if (bay) bay.classList.add('using-flow-drop', 'phase-feed');
-        const dropUrl = `${DEMO_BASE}/transitions/t4_drop.mp4?t=${povManifestVer}`;
-        if (dropVid.dataset.loadedSrc !== dropUrl) {
-          dropVid.dataset.loadedSrc = dropUrl;
-          dropVid.src = dropUrl;
-          dropVid.load();
-        }
-        status.textContent = 'PRINTING... 正在热升华出纸';
-        if (pSub) pSub.textContent = '相纸正从出片口滑落至下方金属取片槽';
-        playPrintWhir();
-
-        let settled = false;
-        const markDropRest = () => {
-          if (settled || printPicked) return;
-          settled = true;
-          bar.style.width = '100%';
-          slot.classList.remove('glow', 'snip');
-          if (bay) {
-            bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop');
-            bay.classList.add('phase-rest');
-          }
-          status.textContent = '已掉入取片槽 · 点击拿起翻面查看 ✦';
-          if (pSub) pSub.textContent = '点击下方金属槽中的照片即可拿起预览与保存';
-          disp.classList.add('ready');
-          dispTxt.textContent = '▼ TAKE YOUR PHOTO ▼';
-          updateHardwareStatus();
-          playPrintChime();
-        };
-
-        dropVid.onended = markDropRest;
-        dropVid.onerror = () => {
-          if (!settled) {
-            hideFlowDropVideo();
-            if (bay) bay.classList.remove('using-flow-drop');
-            markDropRest();
-          }
-        };
-        try { dropVid.currentTime = 0; } catch {}
-        dropVid.style.opacity = '1';
-        const p = dropVid.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            // 移动端偶发自动播放限制时直接兜底展示点击拿起
-            markDropRest();
-          });
-        }
-
-        printTimers.push(setTimeout(() => { bar.style.width = '45%'; status.textContent = '热升华步进出纸 · 45%'; }, 420));
-        printTimers.push(setTimeout(() => { bar.style.width = '85%'; status.textContent = '咔嗒 · 切纸完成！'; playPaperCut(); }, 1350));
-        printTimers.push(setTimeout(() => { status.textContent = '照片掉入取片槽中...'; playPaperDrop(); }, 1880));
-        printTimers.push(setTimeout(markDropRest, 2950));
-        return;
-      }
-
-      // 街角拍照亭：4 阶段物理步进出纸 → 切纸 → 重力自然掉落 → 双弹跳落稳于取片框内
-      status.textContent = 'PRINTING... 请准备好手机 · 10%';
-      if (pSub) pSub.textContent = '热升华逐行打印中，即将从上方出片口掉落至取片框';
-
-      requestAnimationFrame(() => {
-        alignDispenserToFlowPhoto();
-        const chuteH = wrap.clientHeight || 205;
-        const cardH = Math.max(72, card.offsetHeight || 124);
-        const hangY = 2;
-        const restY = Math.max(32, Math.round(chuteH - cardH - 14));
-        const span = Math.max(28, restY - hangY);
-        wrap.style.setProperty('--start-y', `-${cardH + 18}px`);
-        wrap.style.setProperty('--feed-1', `-${Math.round(cardH * 0.72)}px`);
-        wrap.style.setProperty('--feed-2', `-${Math.round(cardH * 0.44)}px`);
-        wrap.style.setProperty('--feed-3', `-${Math.round(cardH * 0.16)}px`);
-        wrap.style.setProperty('--hang-y', `${hangY}px`);
-        wrap.style.setProperty('--rest-y', `${restY}px`);
-        wrap.style.setProperty('--bounce-1', `${Math.round(restY - Math.min(24, span * 0.20))}px`);
-        wrap.style.setProperty('--bounce-2', `${Math.round(restY - Math.min(8, span * 0.065))}px`);
-
-        if (bay) { void bay.offsetWidth; bay.classList.add('phase-feed'); }
-        playPrintWhir();
-      });
+      // 街角拍照亭：物理级无缝实时渲染（严格裁在黑色出片缝隙下沿 + 保持用户真实成片比例 + 真实金属光影落盘）
+      alignDispenserToFlowPhoto();
+      if (bay) bay.classList.add('using-flow-drop', 'phase-feed');
+      physDropState = { active: true, startMs: performance.now() };
+      status.textContent = 'PRINTING... 正在热升华出纸';
+      if (pSub) pSub.textContent = '你的成片正从出片口逐行吐出并落入下方金属槽';
+      playPrintWhir();
 
       printTimers.push(setTimeout(() => {
-        bar.style.width = '42%';
-        status.textContent = '热升华步进出纸 · 42%';
-      }, 360));
+        bar.style.width = '45%';
+        status.textContent = '热升华步进出纸 · 45%';
+      }, 420));
       printTimers.push(setTimeout(() => {
-        bar.style.width = '76%';
-        status.textContent = '正在覆膜显影 · 76%';
-      }, 780));
-      printTimers.push(setTimeout(() => {
-        bar.style.width = '96%';
-        status.textContent = '即将自动切纸 · 96%';
-      }, 1160));
-
-      // 阶段 2：机械切纸震动
+        bar.style.width = '86%';
+        status.textContent = '正在覆膜显影 · 86%';
+      }, 950));
       printTimers.push(setTimeout(() => {
         bar.style.width = '100%';
         slot.classList.remove('glow');
         slot.classList.add('snip');
-        if (bay) { bay.classList.remove('phase-feed'); void bay.offsetWidth; bay.classList.add('phase-cut'); }
         status.textContent = '咔嗒 · 切纸完成！';
         playPaperCut();
-      }, 1360));
-
-      // 阶段 3：脱离出片口，重力自然掉落
+      }, 1380));
       printTimers.push(setTimeout(() => {
         slot.classList.remove('snip');
-        if (bay) { bay.classList.remove('phase-cut'); void bay.offsetWidth; bay.classList.add('phase-drop'); }
-        status.textContent = '照片掉入取片框中...';
+        status.textContent = '照片掉入金属取片槽中...';
       }, 1520));
-
-      // 触底瞬间播放纸片落槽轻响
       printTimers.push(setTimeout(() => {
         playPaperDrop();
-      }, 1875));
-
-      // 阶段 4：落稳于凹陷银色取片框内，亮灯提示点击拿起
+      }, 1910));
       printTimers.push(setTimeout(() => {
-        if (bay) { bay.classList.remove('phase-drop'); bay.classList.add('phase-rest'); }
-        status.textContent = '已掉入取片框 · 点击拿起 ✦';
-        if (pSub) pSub.textContent = '点一下取片框里的照片即可放大预览与保存';
+        if (printPicked) return;
+        if (bay) {
+          bay.classList.remove('phase-feed', 'phase-cut', 'phase-drop');
+          bay.classList.add('phase-rest');
+        }
+        status.textContent = '已掉入取片槽 · 点击拿起查看 ✦';
+        if (pSub) pSub.textContent = '点击下方金属槽里的照片即可拿起预览与保存';
         if (lipTxt) lipTxt.textContent = '▼ TAKE PHOTO ▼';
         disp.classList.add('ready');
         dispTxt.textContent = '▼ TAKE YOUR PHOTO ▼';
         updateHardwareStatus();
         playPrintChime();
-      }, 2310));
+      }, 2220));
     }
 
     function tick(ts) {
@@ -7332,7 +7377,7 @@
       }
       if (curStep === 4) {
         renderExportSurface(tSec);
-        renderFlowDropPhotoOverlay();
+        renderPhysicalPhotoDrop(performance.now());
       }
       requestAnimationFrame(tick);
     }
